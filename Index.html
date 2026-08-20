@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="en" data-motion="on">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farkle: Caponie Rules</title>
+<script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.motion='off';}catch(e){}</script>
+<style>
+:root,html[data-theme="midnight"]{
+  --bg:#0e131d; --panel:#182133; --panel2:#1f2b42; --line:#2c3a57;
+  --text:#eef2fb; --muted:#93a0bd; --gold:#e8b64c; --gold-soft:rgba(232,182,76,.16);
+  --good:#2fbf71; --bad:#e5484d; --blue:#4d8dff; --die:#f7f2e4; --pip:#20242c;
+  --bg-glow:#1a2740;
+  --shadow:0 12px 32px rgba(0,0,0,.45);
+}
+html[data-theme="sunset"]{--bg:#221019;--panel:#331826;--panel2:#42202f;--line:#5d3040;--text:#ffeef2;--muted:#c99aa8;--gold:#ff9e5e;--gold-soft:rgba(255,158,94,.16);--bg-glow:#4a1f33}
+html[data-theme="ocean"]{--bg:#06181f;--panel:#0d2733;--panel2:#123444;--line:#1f4a5e;--text:#eafcff;--muted:#8fb6c4;--gold:#3fd0c9;--gold-soft:rgba(63,208,201,.16);--bg-glow:#0d3a4a}
+html[data-theme="forest"]{--bg:#0d1710;--panel:#16261a;--panel2:#1e3323;--line:#2f4d38;--text:#effbe9;--muted:#9dbfa4;--gold:#b7e05c;--gold-soft:rgba(183,224,92,.16);--bg-glow:#1c3a24}
+html[data-theme="candy"]{--bg:#1d1030;--panel:#2c1a45;--panel2:#3a2358;--line:#54357a;--text:#fdf0ff;--muted:#bfa3dd;--gold:#ff6ec7;--gold-soft:rgba(255,110,199,.16);--bg-glow:#3d2160}
+html[data-theme="royal"]{--bg:#141021;--panel:#1f1836;--panel2:#2a2148;--line:#413569;--text:#f3efff;--muted:#a99fd0;--gold:#d4af37;--gold-soft:rgba(212,175,55,.16);--bg-glow:#2a1f4d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 700px at 50% -10%,var(--bg-glow) 0%,var(--bg) 60%) fixed,var(--bg);
+  color:var(--text);min-height:100vh;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  display:flex;justify-content:center;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#app{width:min(96vw,720px);padding:clamp(10px,2.5vh,24px) 0 60px}
+h1,h2,h3{margin:0;font-weight:800}
+button{font-family:inherit}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .08s,box-shadow .15s,background .15s,opacity .15s}
+.btn:hover:not(:disabled){box-shadow:var(--shadow)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.38;cursor:default}
+.btn.primary{background:linear-gradient(180deg,#f0c25e,#d99a2b);border-color:#a8741a;color:#241a05}
+.btn.danger{background:linear-gradient(180deg,#e5484d,#b3282d);border-color:#8f1d21;color:#fff}
+.btn:focus-visible,.die:focus-visible,.card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ============ setup screen ============ */
+.screen{animation:screenIn .4s ease}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}}
+#setupScreen{text-align:center;padding-top:5vh}
+#setupScreen h1{font-size:clamp(30px,8vw,52px);letter-spacing:1px}
+#setupScreen h1 em{color:var(--gold);font-style:normal}
+.tagline{color:var(--muted);margin:6px 0 22px;font-size:15px}
+.count-row{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+.count-btn{width:58px;height:58px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:22px;font-weight:800;cursor:pointer}
+.count-btn[aria-pressed="true"]{background:var(--gold);color:#241a05;border-color:#a8741a}
+.mp-name{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:16px;font-family:inherit}
+.mp-name:focus{outline:2px solid var(--gold)}
+.setup-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ============ online box ============ */
+.online-box{margin:26px auto 0;max-width:440px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.online-box h3{color:var(--gold);font-size:15px;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
+.online-row{display:flex;gap:8px;margin-bottom:10px}
+.online-row input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px;font-family:inherit}
+.online-row input:focus{outline:2px solid var(--gold)}
+#onlineStatus{font-size:13px;margin-top:6px;min-height:18px}
+
+/* ============ lobby ============ */
+#lobbyScreen{text-align:center;padding-top:8vh}
+#lobbyScreen h2{color:var(--gold);font-size:clamp(24px,7vw,38px)}
+#roomCodeDisplay{background:var(--panel2);border:1px dashed var(--gold);border-radius:10px;padding:4px 14px;letter-spacing:3px;font-size:1.1em}
+.lobby-list{max-width:360px;margin:18px auto;display:flex;flex-direction:column;gap:8px;text-align:left}
+.lobby-item{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700}
+.lobby-item .host-tag{color:var(--gold);font-size:12px}
+.kick-btn{border:1px solid var(--bad);background:transparent;color:var(--bad);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+
+/* ============ top bar ============ */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.round-info{font-size:14px;color:var(--muted)}
+.round-info b{color:var(--gold);font-size:16px}
+.top-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+
+/* ============ players ============ */
+#players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.player{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:relative;transition:border-color .2s,box-shadow .2s,transform .2s}
+.player.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 8px 24px rgba(232,182,76,.15);transform:translateY(-2px)}
+.p-name{font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.p-badges{display:inline-flex;gap:3px;flex-wrap:wrap}
+.badge{width:24px;height:24px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:13px;cursor:help}
+.p-rows{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--muted)}
+.p-rows b{color:var(--text);font-variant-numeric:tabular-nums;font-size:15px}
+.player.active .p-rows b.tp{color:var(--gold)}
+.dot{width:9px;height:9px;border-radius:50%;background:#3a4763;display:inline-block;margin-left:4px}
+.player.on-board .dot{background:var(--good);box-shadow:0 0 6px var(--good)}
+.crown{color:var(--gold)}
+
+/* ============ turn panel ============ */
+#turnPanel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,3vw,20px);box-shadow:var(--shadow)}
+.turn-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:10px}
+.turn-who{font-size:15px;color:var(--muted)}
+.turn-who b{color:var(--text);font-size:17px}
+.turn-total{text-align:right}
+.turn-total span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+.turn-total b{font-size:clamp(26px,7vw,38px);color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+.dice-row{display:flex;gap:clamp(4px,1.4vw,10px);justify-content:center;align-items:center;min-height:clamp(52px,15vw,76px);padding:8px 4px;border-radius:14px}
+#diceTray{background:rgba(0,0,0,.22)}
+#bankZone{margin-top:8px;background:var(--gold-soft);border:1px dashed rgba(232,182,76,.5);min-height:clamp(48px,13vw,68px)}
+.bank-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);text-align:center;margin-top:6px;opacity:.8}
+
+/* ============ dice ============ */
+.die{width:clamp(42px,13.5vw,66px);height:clamp(42px,13.5vw,66px);flex:0 0 auto;perspective:300px}
+.die-inner{width:100%;height:100%;background:linear-gradient(145deg,#fffdf6,var(--die) 55%,#d9d2ba);border-radius:18%;box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;transition:filter .3s}
+.pips{width:78%;height:78%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.pip{border-radius:50%;background:transparent}
+.pip.on{background:radial-gradient(circle at 35% 30%,#4a5262,var(--pip) 70%);box-shadow:inset 0 1px 2px rgba(255,255,255,.25)}
+.die.empty .die-inner{background:linear-gradient(145deg,#232d44,#1a2336);box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+.die.tumbling .die-inner{animation:tumble .5s linear infinite}
+@keyframes tumble{
+  0%{transform:rotate3d(1,.4,.2,0deg) translateY(0)}
+  25%{transform:rotate3d(.8,.6,.5,170deg) translateY(-30%) scale(1.06)}
+  50%{transform:rotate3d(1,.9,.3,340deg) translateY(0)}
+  75%{transform:rotate3d(.7,.5,.6,510deg) translateY(-16%) scale(1.03)}
+  100%{transform:rotate3d(1,.4,.2,720deg) translateY(0)}
+}
+.die.landed .die-inner{animation:land .32s cubic-bezier(.2,.8,.3,1.4)}
+@keyframes land{0%{transform:scale(1.28)}55%{transform:scale(.9)}100%{transform:scale(1)}}
+.die.scorable .die-inner{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 0 2px var(--gold),0 0 16px 3px rgba(232,182,76,.55);animation:scorablePulse 1.1s ease-in-out infinite}
+@keyframes scorablePulse{0%,100%{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 0 2px var(--gold),0 0 8px 1px rgba(232,182,76,.4)}50%{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 0 2px var(--gold),0 0 20px 6px rgba(232,182,76,.75)}}
+.die.dimmed .die-inner{filter:brightness(.55) saturate(.6)}
+.die.selected .die-inner{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 0 3px var(--blue),0 0 18px 4px rgba(77,141,255,.6)}
+.die.settled{animation:settle .45s cubic-bezier(.2,.9,.3,1.35)}
+.die.settled{animation-duration:.3s}
+@keyframes settle{0%{transform:translateY(-22px) scale(1.3);opacity:.3}65%{transform:translateY(4px) scale(.94)}100%{transform:none;opacity:1}}
+.die.glow-0 .die-inner{animation:glowGold 1s ease 2}
+@keyframes glowGold{0%,100%{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.4)}50%{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 22px 8px rgba(232,182,76,.9)}}
+.die.glow-1 .die-inner{animation:glowCyan 1s ease 2}
+@keyframes glowCyan{0%,100%{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.4)}50%{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 22px 8px rgba(64,205,255,.85)}}
+.die.glow-2 .die-inner{animation:glowPink 1s ease 2}
+@keyframes glowPink{0%,100%{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.4)}50%{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 22px 8px rgba(255,110,199,.85)}}
+.die.greyed .die-inner{filter:grayscale(1) brightness(.6);transform:rotate(-7deg) translateY(8px)}
+
+/* ============ chips / message / controls ============ */
+#breakdownChips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;min-height:26px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.chip.gold{border-color:var(--gold);color:var(--gold)}
+#messageLine{text-align:center;color:var(--muted);font-size:14px;min-height:22px;margin-top:8px}
+#controls{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:12px;align-items:stretch}
+#promptPanel{margin-top:12px;background:var(--panel2);border:1px solid var(--gold);border-radius:14px;padding:14px;text-align:center;animation:screenIn .3s ease}
+#promptPanel h3{color:var(--gold);font-size:16px;margin-bottom:8px}
+#promptPanel .p-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* ============ set-aside log ============ */
+#asideLogPanel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#asideLogPanel h3{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+#asideLogList{list-style:none;margin:0;padding:0;max-height:240px;overflow:hidden;font-size:13.5px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#asideLogList .aside-column{min-width:0;overflow-y:auto;max-height:240px}
+#asideLogList .aside-column h4{margin:0 0 5px;padding:4px 8px;color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:1px;position:sticky;top:0;background:var(--panel);z-index:1}
+#asideLogList .aside-column ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+#asideLogList li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.18);line-height:1.45}
+#asideLogList .al-who{font-weight:800}
+#asideLogList .al-round{color:var(--muted);font-size:12px}
+.al-die{min-width:24px;height:24px;padding:0 3px;border-radius:6px;background:var(--die);color:var(--pip);font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+#asideLogList .al-who{display:none}
+#asideLogList .al-pts{margin-left:auto;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ============ log ============ */
+#logPanel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#logPanel h3{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+#logList{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+#logList li{padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.18);line-height:1.45}
+#logList li b{color:var(--text)}
+#logList .lg-good{border-left:3px solid var(--good)}
+#logList .lg-bad{border-left:3px solid var(--bad)}
+#logList .lg-card{border-left:3px solid var(--blue)}
+#logList .lg-hot{border-left:3px solid var(--gold)}
+#logList .lg-sys{border-left:3px solid var(--muted);color:var(--muted)}
+#logList .lg-chat{border-left:3px solid var(--blue);background:rgba(72,149,239,.10)}
+
+/* ============ overlays ============ */
+.overlay{position:fixed;inset:0;background:rgba(6,9,15,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px;overflow-y:auto}
+.overlay[hidden]{display:none}
+.modal-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px;width:min(94vw,560px);animation:screenIn .3s ease;position:relative;z-index:2}
+.modal-card h2{color:var(--gold);margin-bottom:12px;font-size:22px}
+.rules-body{max-height:62vh;overflow-y:auto;font-size:14px;line-height:1.55;padding-right:6px}
+.rules-body h3{margin:16px 0 6px;color:var(--text);font-size:15px;text-transform:uppercase;letter-spacing:1px}
+.rules-body table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.rules-body td,.rules-body th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.rules-body td:last-child{text-align:right;color:var(--gold);font-weight:700}
+.card-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.card-list div{background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:13px}
+.card-list b{color:var(--gold)}
+
+/* ============ card draw overlay ============ */
+#draftOverlay .modal-card{text-align:center;width:min(94vw,640px)}
+#draftSub{color:var(--muted);margin:4px 0 18px;font-size:15px}
+.draft-cards{display:flex;gap:clamp(8px,2.5vw,18px);justify-content:center;perspective:1200px;margin-bottom:16px}
+.deck-stack{width:150px;height:190px;margin:8px auto 14px;border:2px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,#263b62,#142038);box-shadow:8px 8px 0 rgba(232,182,76,.18),0 12px 22px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:42px;gap:8px}
+.deck-stack b{font-size:15px;color:var(--gold)}
+.inline-deck{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 0 14px;padding:12px;border-bottom:1px solid var(--line)}
+.inline-deck .deck-stack{width:clamp(110px,24vw,150px);height:clamp(150px,34vw,210px);margin:0;border-radius:14px;font-size:46px;box-shadow:7px 7px 0 rgba(232,182,76,.18),0 12px 22px rgba(0,0,0,.3)}
+.inline-deck .deck-stack b{font-size:13px}
+.inline-deck .deck-actions{display:flex;align-items:center;gap:8px}
+#controls #deckActions .btn{
+padding:13px 16px;font-size:15px;border-radius:12px}
+
+/* info icon + tooltip on cards (hover for full description) */
+.id-info{position:relative;width:20px;height:20px;border-radius:50%;background:var(--panel);border:1.5px solid var(--blue);color:var(--blue);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:help;line-height:1}
+.id-info::before{content:'i';font-style:italic;font-family:Georgia,serif}
+.card-tip{display:none;position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);width:max-content;max-width:230px;background:#0b1220;border:1px solid var(--blue);color:var(--text);font-size:12px;line-height:1.4;padding:8px 10px;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);z-index:999;text-align:left;font-style:normal}
+.card-tip b{color:var(--gold)}
+.card-tip.scoped::before{content:''}
+.id-info:hover .card-tip{display:block}
+
+/* bust row in log */
+#asideLogList li.al-bust{border-left:3px solid var(--bad);background:rgba(180,40,60,.16)}
+#asideLogList li.al-bust .al-pts{color:var(--bad)}
+/* chat bubbles inside player log columns */
+#asideLogList li.chat-item{display:block;background:rgba(72,149,239,.13);border-left:3px solid var(--blue)}
+#asideLogList li.chat-item .al-who{display:inline;margin-right:5px}
+.inline-drawn-card{width:clamp(110px,24vw,150px);height:clamp(150px,34vw,210px);border-radius:14px;background:linear-gradient(160deg,var(--panel2),#111a2d);border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px;text-align:center;box-shadow:4px 4px 0 rgba(232,182,76,.15),0 8px 16px rgba(0,0,0,.3);animation:cardLift .35s ease-out}
+.inline-drawn-card .id-logo{font-size:clamp(28px,7vw,44px)}
+.inline-drawn-card .id-art{font-size:clamp(36px,9vw,56px);line-height:1}
+.inline-drawn-card .id-name{color:var(--gold);font-size:clamp(10px,2.6vw,14px);font-weight:800;line-height:1.1}
+.inline-drawn-card .id-desc{color:var(--muted);font-size:clamp(8px,2.2vw,12px);line-height:1.3;text-align:center}
+.drawn-card{width:clamp(220px,48vw,280px);height:clamp(300px,66vw,380px);border-radius:16px;background:linear-gradient(160deg,var(--panel2),#111a2d);border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;box-shadow:var(--shadow);animation:cardLift .35s ease-out}
+.drawn-card .card-logo{font-size:clamp(42px,10vw,68px)}
+.drawn-card .card-art{font-size:clamp(56px,13vw,92px);line-height:1}
+.drawn-card strong{color:var(--gold);font-size:clamp(16px,4vw,22px)}
+.drawn-card small{color:var(--muted);font-size:clamp(11px,2.5vw,14px);line-height:1.35}
+.drawn-card .id-info{align-self:flex-end;margin-top:6px}
+@keyframes cardLift{0%{transform:translateY(18px) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.card3d{width:clamp(120px,34vw,170px);height:clamp(160px,46vw,230px)}
+.card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.3,1.15);border-radius:14px}
+.card.flipped{transform:rotateY(180deg)}
+.card .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.card .back{background:repeating-linear-gradient(45deg,#22304e 0 10px,#1a2438 10px 20px);border:2px solid var(--line);box-shadow:var(--shadow)}
+.card .back span{font-size:clamp(28px,8vw,44px)}
+.card .front{background:linear-gradient(165deg,var(--panel2),#141c2e);border:2px solid var(--gold);transform:rotateY(180deg);box-shadow:var(--shadow)}
+.c-icon{font-size:clamp(28px,7vw,44px);margin-bottom:6px}
+.card h3{font-size:clamp(13px,3.4vw,16px);color:var(--gold);text-align:center;line-height:1.2;margin-bottom:6px}
+.card p{font-size:clamp(10px,2.7vw,12.5px);color:var(--muted);line-height:1.35;margin:0;text-align:center}
+.scope{margin-top:auto;font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:var(--blue);font-weight:700;padding-top:6px}
+
+/* ============ deck settings ============ */
+.deck-list{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:14px;padding-right:4px}
+.deck-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.deck-row .d-name{flex:1;font-weight:700}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px;font-weight:800;cursor:pointer;line-height:1}
+.stepper button:hover{border-color:var(--gold)}
+.stepper .d-count{min-width:22px;text-align:center;font-weight:800;color:var(--gold)}
+.deck-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.deck-foot span b{color:var(--gold)}
+
+/* ============ stats ============ */
+.stats-list{max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:10px;padding:9px 14px;font-weight:700}
+.stat-row .s-name{flex:1}
+.stat-row .s-nums{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.stat-row.first{border:1px solid var(--gold)}
+.stat-row.first .s-name{color:var(--gold)}
+
+/* ============ turn banner ============ */
+#turnBanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:70;pointer-events:none}
+#turnBanner[hidden]{display:none}
+.tb-inner{background:linear-gradient(90deg,transparent,rgba(232,182,76,.14) 18%,rgba(232,182,76,.14) 82%,transparent);width:100%;padding:34px 0;text-align:center}
+.tb-inner h2{font-size:clamp(26px,8vw,46px);color:var(--gold);letter-spacing:2px;animation:tbText .5s ease}
+.tb-inner span{color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:3px}
+@keyframes tbIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes tbOut{from{transform:translateX(0)}to{transform:translateX(100%)}}
+#turnBanner.in .tb-inner{animation:tbIn .45s cubic-bezier(.2,.8,.3,1)}
+#turnBanner.out .tb-inner{animation:tbOut .45s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes tbText{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+
+/* ============ hot dice banner ============ */
+#hotBanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:72;pointer-events:none}
+#hotBanner[hidden]{display:none}
+.hot-inner{text-align:center;animation:hotPop .8s cubic-bezier(.2,.9,.3,1.4)}
+.hot-inner h2{font-size:clamp(40px,13vw,84px);color:var(--gold);letter-spacing:4px;text-shadow:0 0 30px rgba(232,182,76,.9),0 4px 0 #7a5514}
+.hot-inner span{font-size:clamp(14px,4vw,20px);color:#fff;letter-spacing:6px;text-transform:uppercase}
+@keyframes hotPop{0%{transform:scale(.2) rotate(-8deg);opacity:0}45%{transform:scale(1.18) rotate(2deg)}70%{transform:scale(.96)}100%{transform:scale(1);opacity:1}}
+#goldFlash{position:fixed;inset:0;background:radial-gradient(circle,rgba(232,182,76,.4),rgba(232,182,76,0) 70%);opacity:0;pointer-events:none;z-index:71;transition:opacity .25s}
+#goldFlash.on{opacity:1}
+#redFlash{position:fixed;inset:0;background:radial-gradient(circle,rgba(229,72,77,.12) 20%,rgba(229,72,77,.5));opacity:0;pointer-events:none;z-index:71;transition:opacity .12s}
+#redFlash.on{opacity:1}
+
+/* ============ bust / shake ============ */
+#gameScreen.shaking{animation:shake .55s ease}
+@keyframes shake{10%,90%{transform:translate(-3px,1px)}20%,80%{transform:translate(5px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-2px)}}
+#farkleBanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:72;pointer-events:none}
+#farkleBanner[hidden]{display:none}
+.fk-inner{text-align:center;animation:fkPop .5s cubic-bezier(.2,.9,.3,1.4)}
+.fk-inner h2{font-size:clamp(40px,13vw,84px);color:var(--bad);letter-spacing:6px;text-shadow:0 0 30px rgba(229,72,77,.8),0 4px 0 #5c1215}
+.fk-inner span{font-size:clamp(13px,3.6vw,18px);color:#ffd7d8;letter-spacing:3px;text-transform:uppercase}
+@keyframes fkPop{0%{transform:scale(.3);opacity:0}50%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+
+/* ============ victory ============ */
+#victoryOverlay .modal-card{text-align:center;width:min(94vw,480px);overflow:hidden}
+.v-title{font-size:clamp(30px,9vw,48px);color:var(--gold);animation:hotPop .9s cubic-bezier(.2,.9,.3,1.4)}
+.v-sub{color:var(--muted);margin:6px 0 16px}
+.standings{text-align:left;margin:0 auto 18px;max-width:320px;display:flex;flex-direction:column;gap:6px}
+.standing{display:flex;justify-content:space-between;background:var(--panel2);border-radius:10px;padding:9px 14px;font-weight:700}
+.standing.first{border:1px solid var(--gold);color:var(--gold)}
+.confetti{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards;z-index:1}
+@keyframes fall{to{transform:translateY(108vh) rotate(760deg)}}
+
+/* ============ toast ============ */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--panel2);color:var(--text);border:1px solid var(--gold);box-shadow:var(--shadow);padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:80;font-size:14px;font-weight:700;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ avatars ============ */
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--panel2);border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}
+.player.active .avatar{border-color:var(--gold)}
+.avatar.pick{width:46px;height:46px;font-size:25px;cursor:pointer;border-radius:14px;transition:transform .1s,border-color .15s,box-shadow .15s}
+.avatar.pick:hover{transform:translateY(-3px) scale(1.06)}
+.avatar.pick[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 6px 16px rgba(232,182,76,.35);transform:scale(1.08)}
+.avatar-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px auto;max-width:420px}
+.avatar-label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:1.5px;margin-top:16px}
+.cpu-tag{font-size:10px;background:var(--blue);color:#fff;border-radius:6px;padding:2px 6px;font-weight:800;letter-spacing:.5px}
+.disc-badge{font-size:11px;color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:3px 8px;font-weight:800;animation:discPulse 1s ease-in-out infinite}
+@keyframes discPulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* ============ mode cards (setup) ============ */
+.mode-cards{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:6px 0 18px}
+.mode-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 22px;text-align:center;cursor:pointer;transition:transform .1s,border-color .15s,box-shadow .15s;min-width:150px}
+.mode-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.mode-card[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 8px 24px rgba(232,182,76,.15)}
+.mode-card .m-icon{font-size:34px;display:block;margin-bottom:6px}
+.mode-card .m-name{font-weight:800;font-size:16px}
+.mode-card .m-sub{color:var(--muted);font-size:12px;margin-top:3px}
+
+/* ============ chat ============ */
+#chatPanel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#chatPanel.cpu-hidden{display:none}
+#chatList{list-style:none;margin:0 0 8px;padding:0;max-height:150px;overflow-y:auto;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+#chatList li{line-height:1.4;word-break:break-word}
+#chatList .c-who{font-weight:800;color:var(--gold)}
+#chatList .c-sys{color:var(--muted);font-style:italic;font-size:12.5px}
+.chat-input-row{display:flex;gap:6px}
+.chat-input-row input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px;font-family:inherit}
+.chat-input-row input:focus{outline:2px solid var(--gold)}
+.sticker-bar{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.sticker-btn{border:none;background:transparent;font-size:26px;line-height:1;padding:5px 7px;border-radius:10px;cursor:pointer;transition:transform .1s,background .15s}
+.sticker-btn:hover{transform:scale(1.3) translateY(-2px);background:var(--panel2)}
+.float-bubble{position:fixed;z-index:90;pointer-events:none;font-size:clamp(48px,12vw,84px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:bubbleFloat 3.8s ease-in forwards}
+@keyframes bubbleFloat{
+  0%{transform:translateY(0) scale(.3) rotate(-12deg);opacity:0}
+  12%{transform:translateY(-14px) scale(1.15) rotate(6deg);opacity:1}
+  70%{transform:translateY(-90px) scale(1) rotate(-4deg);opacity:1}
+  100%{transform:translateY(-170px) scale(.85) rotate(8deg);opacity:0}
+}
+
+/* ============ theme picker ============ */
+.theme-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;transition:transform .1s,box-shadow .15s}
+.theme-dot:hover{transform:scale(1.18)}
+.theme-dot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--gold);transform:scale(1.12)}
+
+/* ============ reduced motion ============ */
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media (prefers-reduced-motion:reduce){html:not([data-motion="on"]) *,html:not([data-motion="on"]) *::before,html:not([data-motion="on"]) *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= SETUP ================= -->
+  <section id="setupScreen" class="screen">
+    <h1>Farkle: <em>Caponie Rules</em></h1>
+    <p class="tagline">Draw a card. Roll. Score. Don't Farkle. First to 10,000 (after equal turns) wins.</p>
+
+    <div class="mode-cards" role="group" aria-label="Game mode">
+      <div class="mode-card" data-mode="cpu">
+        <span class="m-icon">🤖</span><span class="m-name">vs CPU</span>
+        <input class="mp-name" type="text" maxlength="16" placeholder="Your name" value="Player 1" aria-label="Your name (vs CPU)">
+        <div class="setup-btns" style="margin-top:10px">
+          <button id="cpuPlayBtn" class="btn primary" type="button">🎲 Play</button>
+          <button data-open="deck" class="btn" type="button">🎴 Deck</button>
+        </div>
+      </div>
+      <div class="mode-card" data-mode="online">
+        <span class="m-icon">🌐</span><span class="m-name">Online</span>
+        <input class="mp-name" id="localNameOnline" type="text" maxlength="16" placeholder="Your name" value="Player 1" aria-label="Your name (online)" style="margin-top:8px">
+        <div class="online-row" style="margin-top:10px;margin-bottom:0">
+          <input id="joinCode" placeholder="Room code" maxlength="12" aria-label="Room code to join">
+        </div>
+        <div class="setup-btns" style="margin-top:10px">
+          <button id="createRoomBtn" class="btn primary" type="button">Create Room</button>
+          <button id="joinRoomBtn" class="btn" type="button">Join</button>
+          <button data-open="deck" class="btn" type="button">🎴 Deck</button>
+        </div>
+        <p id="onlineStatus" class="tagline" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+
+    <p class="avatar-label">Pick your avatar</p>
+    <div id="avatarRow" class="avatar-row"></div>
+    <div class="setup-btns">
+      <button id="statsBtnSetup" class="btn" type="button">📊 Stats</button>
+      <button id="rulesBtnSetup" class="btn" type="button">Rules &amp; Scoring</button>
+    </div>
+  </section>
+
+  <!-- ================= LOBBY ================= -->
+  <section id="lobbyScreen" class="screen" hidden>
+    <h2>Room <span id="roomCodeDisplay">—</span></h2>
+    <p class="tagline" id="lobbyStatus">Waiting for players…</p>
+    <div id="lobbyList" class="lobby-list"></div>
+    <div class="setup-btns">
+      <button id="lobbyStartBtn" class="btn primary" type="button" disabled>Start Game</button>
+      <button id="lobbyLeaveBtn" class="btn danger" type="button">Leave</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="gameScreen" class="screen" hidden>
+    <header class="topbar">
+      <div class="round-info">Round <b id="roundNum">1</b> · Target <b>10,000</b></div>
+      <div class="top-actions">
+        <span id="themePicker" class="top-actions" style="display:flex;gap:5px;align-items:center" title="Theme"></span>
+        <button id="motionBtn" class="mini-btn" type="button" title="Toggle animations">Motion: On</button>
+        <button id="logToggleBtn" class="mini-btn" type="button" aria-expanded="false">Log</button>
+        <button id="statsBtnGame" class="mini-btn" type="button">📊</button>
+        <button id="rulesBtnGame" class="mini-btn" type="button">Rules</button>
+      </div>
+    </header>
+
+    <div id="players"></div>
+
+    <div id="inlineDeck" class="inline-deck" aria-label="Reward card deck"></div>
+
+    <div id="turnPanel">
+      <div class="turn-head">
+        <div class="turn-who">Turn: <b id="turnWho">—</b></div>
+        <div class="turn-total"><span>Turn points</span><b id="turnTotal" data-val="0">0</b></div>
+      </div>
+      <div id="diceTray" class="dice-row" aria-label="Dice in play"></div>
+      <div id="bankZone" class="dice-row" aria-label="Dice set aside this turn"></div>
+      <div class="bank-label">Set aside this turn</div>
+      <div id="breakdownChips"></div>
+      <div id="messageLine" role="status"></div>
+      <div id="controls">
+        <span id="deckActions" class="deck-actions"></span>
+        <button id="rollBtn" class="btn primary" type="button">🎲 Roll</button>
+        <button id="bankBtn" class="btn primary" type="button">Bank</button>
+      </div>
+      <div id="promptPanel" hidden></div>
+    </div>
+
+    <div id="asideLogPanel">
+      <h3>Log <span id="asideCount"></span></h3>
+      <ul id="asideLogList"></ul>
+    </div>
+
+    <div id="chatPanel">
+      <ul id="chatList"></ul>
+      <div class="chat-input-row">
+        <input id="chatInput" type="text" maxlength="120" placeholder="Say something…" aria-label="Chat message">
+        <button id="chatSendBtn" class="btn primary" type="button">Send</button>
+      </div>
+      <div id="stickerBar" class="sticker-bar"></div>
+    </div>
+
+    <div id="logPanel" hidden>
+      <h3>Score history <span id="logCount"></span></h3>
+      <ol id="logList"></ol>
+    </div>
+  </section>
+</div>
+
+<!-- ================= CARD DRAW OVERLAY ================= -->
+<div id="draftOverlay" class="overlay" hidden>
+  <div class="modal-card">
+    <h2 id="draftTitle">Card Draw</h2>
+    <p id="draftSub"></p>
+    <div id="draftCards" class="draft-cards"></div>
+  </div>
+</div>
+
+<!-- ================= BANNERS / FLASHES ================= -->
+<div id="turnBanner" hidden><div class="tb-inner"><span>Now rolling</span><h2 id="tbName"></h2></div></div>
+<div id="hotBanner" hidden><div class="hot-inner"><h2>HOT DICE!</h2><span id="hotSub">Sweet!</span></div></div>
+<div id="farkleBanner" hidden><div class="fk-inner"><h2>FARKLE!</h2><span id="fkSub">Turn points lost</span></div></div>
+<div id="goldFlash"></div>
+<div id="redFlash"></div>
+
+<!-- ================= RULES MODAL ================= -->
+<div id="rulesModal" class="overlay" hidden>
+  <div class="modal-card">
+    <h2>Rules &amp; Scoring</h2>
+    <div class="rules-body">
+      <h3>How to play</h3>
+      <p>At the start of <b>each turn</b>, the player whose turn it is <b>draws one card from the deck</b> (no choosing — you play what you get). The card's effect lasts for that turn. The deck is shuffled at the start of every game and its contents are set in <b>Deck Settings</b>.</p>
+      <p>Each turn you roll all dice in play. After every roll, the best scoring selection is <b>chosen automatically</b> (selected dice glow blue) and set aside for you. Then either <b>bank</b> your turn points and end the turn, or press <b>Roll again</b> to re-roll the remaining dice. If a roll has <b>no scoring dice at all, you Farkle</b>: all unbanked turn points are lost and the turn passes.</p>
+      <p><b>Hot Dice:</b> if your set-aside covers <b>every die in play</b>, you get the Hot Dice reward — hot-dice card bonuses are paid out, but there is <b>no extra roll</b>. Two exceptions: with <b>Dynamo ⚡</b> you keep rolling all six until you Farkle (Dynamo then saves your points), and with <b>Luck 🍀</b> you may roll again — two Hot Dice in a row wins the game instantly.</p>
+      <p><b>Minimum entry:</b> your first banked score must be <b>500+</b> in a single turn or it doesn't count (turn still passes). After that, no minimum.</p>
+      <p><b>Winning:</b> first to reach <b>10,000</b> — the game ends when every player has had an equal number of turns (end of a round); the highest total wins. Some cards can win instantly!</p>
+      <h3>Scoring table</h3>
+      <table>
+        <tr><td>Single 1 (not in a combo)</td><td>100</td></tr>
+        <tr><td>Single 5 (not in a combo)</td><td>50</td></tr>
+        <tr><td>Three of a kind — 1s / 2s / 3s / 4s / 5s / 6s</td><td>300 / 200 / 300 / 400 / 500 / 600</td></tr>
+        <tr><td>Four of a kind (any face)</td><td>1,000</td></tr>
+        <tr><td>Five of a kind (any face)</td><td>2,000</td></tr>
+        <tr><td>Six of a kind (any face)</td><td>3,000</td></tr>
+        <tr><td>Three pairs (e.g. 2-2-4-4-6-6)</td><td>1,500</td></tr>
+        <tr><td>Two triplets (e.g. 3-3-3-5-5-5)</td><td>2,500</td></tr>
+        <tr><td>Straight 1-2-3-4-5-6</td><td>1,500</td></tr>
+      </table>
+      <p>A roll can score combos <b>and</b> leftover 1s/5s together (e.g. 1-1-1-5 = 300 + 50).</p>
+      <h3>Reward cards (drawn from the deck each turn)</h3>
+      <div class="card-list" id="rulesCardList"></div>
+    </div>
+    <div style="text-align:center;margin-top:16px"><button id="rulesClose" class="btn primary" type="button">Got it</button></div>
+  </div>
+</div>
+
+<!-- ================= DECK SETTINGS MODAL ================= -->
+<div id="deckModal" class="overlay" hidden>
+  <div class="modal-card">
+    <h2>🎴 Deck Settings</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:-6px">Set how many copies of each card go into the deck. The deck is shuffled at the start of every game and reshuffled if it runs out.</p>
+    <div id="deckList" class="deck-list"></div>
+    <div class="deck-foot">
+      <span>Deck size: <b id="deckSize">0</b></span>
+      <span style="display:flex;gap:8px">
+        <button id="deckReset" class="btn" type="button">Reset defaults</button>
+        <button id="deckClose" class="btn primary" type="button">Done</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= STATS MODAL ================= -->
+<div id="statsModal" class="overlay" hidden>
+  <div class="modal-card">
+    <h2>📊 Statistics</h2>
+    <p style="color:var(--muted);font-size:13px;margin-top:-6px">Wins are tracked by player name on this device (and synced between players at the end of online games).</p>
+    <div id="statsList" class="stats-list"></div>
+    <div style="text-align:center;margin-top:16px"><button id="statsClose" class="btn primary" type="button">Close</button></div>
+  </div>
+</div>
+
+<!-- ================= VICTORY ================= -->
+<div id="victoryOverlay" class="overlay" hidden>
+  <div class="modal-card">
+    <div class="v-title" id="vTitle">🏆 Winner!</div>
+    <p class="v-sub" id="vSub"></p>
+    <div class="standings" id="vStandings"></div>
+    <button id="playAgainBtn" class="btn primary" type="button">Play Again</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js" onerror="window.__peerFailed=true"></script>
+<script>
+'use strict';
+/* ================================================================
+   PURE SCORING ENGINE (no DOM) — unit-testable
+   ================================================================ */
+/*ENGINE-START*/
+const TRIP_SCORE={1:300,2:200,3:300,4:400,5:500,6:600};
+
+/** Score a roll of dice (array of 1-6). Returns the best scoring selection.
+ *  mods: {straightBonus:number added to a full straight, doubleRoll:double total points}
+ *  => {points, usedDiceIndices (indices into `dice`), breakdown:[{label,points,indices}]} */
+function scoreRoll(dice,mods){
+  mods=mods||{};
+  const n=dice.length;
+  if(!n)return{points:0,usedDiceIndices:[],breakdown:[]};
+  const counts=new Array(7).fill(0);
+  for(const v of dice)counts[v]++;
+  const cands=[];
+  if(n===6){
+    for(let f=1;f<=6;f++)if(counts[f]===6)cands.push({label:'Six of a kind',points:3000,kind:'face',face:f,use:6});
+    const trips=[];for(let f=1;f<=6;f++)if(counts[f]>=3)trips.push(f);
+    if(trips.length>=2)cands.push({label:'Two triplets',points:2500,kind:'faces',faces:[trips[0],trips[1]],usePer:3});
+    const pairs=[];for(let f=1;f<=6;f++)if(counts[f]===2)pairs.push(f);
+    if(pairs.length===3)cands.push({label:'Three pairs',points:1500,kind:'faces',faces:pairs,usePer:2});
+    if([1,2,3,4,5,6].every(v=>counts[v]===1))cands.push({label:'Straight 1-6',points:1500+(mods.straightBonus||0),kind:'faces',faces:[1,2,3,4,5,6],usePer:1,keepSingles:!!mods.lineDance});
+  }
+  for(let f=1;f<=6;f++){
+    if(counts[f]>=5)cands.push({label:'Five of a kind',points:2000,kind:'face',face:f,use:5});
+    if(counts[f]>=4)cands.push({label:'Four of a kind',points:1000,kind:'face',face:f,use:4});
+    if(counts[f]>=3)cands.push({label:'Three of a kind '+f+f+f,points:TRIP_SCORE[f],kind:'face',face:f,use:3});
+  }
+  let best={points:0,usedDiceIndices:[],breakdown:[]};
+  const tryCombo=c=>{
+    const used=[];
+    if(c.kind==='face'){let need=c.use;for(let i=0;i<n&&need>0;i++)if(dice[i]===c.face){used.push(i);need--;}}
+    else{for(const f of c.faces){let need=c.usePer;for(let i=0;i<n&&need>0;i++)if(dice[i]===f&&!used.includes(i)){if(c.keepSingles&&(f===1||f===5)){need--;continue;}used.push(i);need--;}}}
+    const bd=[{label:c.label,points:c.points,indices:used.slice()}];
+    let pts=c.points;const singles=[];
+    for(let i=0;i<n;i++){if(used.includes(i))continue;if(dice[i]===1){pts+=100;singles.push(i);}else if(dice[i]===5){pts+=50;singles.push(i);}}
+    if(singles.length)bd.push({label:'Single 1s/5s',points:singles.reduce((s,i)=>s+(dice[i]===1?100:50),0),indices:singles});
+    const r={points:pts,usedDiceIndices:used.concat(singles),breakdown:bd};
+    if(r.points>best.points)best=r;
+  };
+  for(const c of cands)tryCombo(c);
+  {const singles=[];let pts=0;
+   for(let i=0;i<n;i++){if(dice[i]===1){pts+=100;singles.push(i);}else if(dice[i]===5){pts+=50;singles.push(i);}}
+   if(pts>best.points)best={points:pts,usedDiceIndices:singles,breakdown:[{label:'Single 1s/5s',points:pts,indices:singles}]};}
+  if(mods.doubleRoll&&best.points>0){
+    best={points:best.points*2,usedDiceIndices:best.usedDiceIndices.slice(),breakdown:best.breakdown.map(b=>({label:b.label,points:b.points*2,indices:b.indices.slice()}))};
+  }
+  return best;
+}
+
+/** All valid set-aside selections: subsets of dice that are fully scoring.
+ *  => [{indices (into `dice`), points, breakdown}] */
+function allValidSelections(dice,mods){
+  const n=dice.length,out=[];
+  for(let mask=1;mask<(1<<n);mask++){
+    const idx=[];for(let i=0;i<n;i++)if(mask>>i&1)idx.push(i);
+    const sub=idx.map(i=>dice[i]);
+    const r=scoreRoll(sub,mods);
+    if(r.points>0&&r.usedDiceIndices.length===idx.length)out.push({indices:idx,points:r.points,breakdown:r.breakdown});
+  }
+  return out;
+}
+
+/** Union of every die that belongs to at least one valid scoring selection. */
+function scoringUnion(dice,mods){
+  const s=new Set();
+  for(const sel of allValidSelections(dice,mods))for(const i of sel.indices)s.add(i);
+  return s;
+}
+
+/** Does this roll contain two or more triplet groups? */
+function hasTwoTriplets(dice){
+  const counts=new Array(7).fill(0);
+  for(const v of dice)counts[v]++;
+  let t=0;for(let f=1;f<=6;f++)if(counts[f]>=3)t++;
+  return t>=2;
+}
+
+/** Is this roll exactly the 1-6 straight (all six numbers, any order)? */
+function isStraight(dice){return dice.length===6&&[1,2,3,4,5,6].every(v=>dice.filter(x=>x===v).length===1);}
+/*ENGINE-END*/
+
+/* ================================================================
+   REWARD CARD DEFINITIONS (drawn from the deck — no choosing)
+   ================================================================ */
+const CARDS={
+  points_250:{id:'points_250',name:'Instant 250',icon:'💵',scope:'on draw',desc:'+250 points immediately this turn.'},
+  points_500:{id:'points_500',name:'Instant 500',icon:'💵',scope:'on draw',desc:'+500 points immediately this turn.'},
+  points_750:{id:'points_750',name:'Instant 750',icon:'💵',scope:'on draw',desc:'+750 points immediately this turn.'},
+  points_1000:{id:'points_1000',name:'Instant 1000',icon:'💵',scope:'on draw',desc:'+1000 points immediately this turn.'},
+  points_1250:{id:'points_1250',name:'Instant 1250',icon:'💵',scope:'on draw',desc:'+1250 points immediately this turn.'},
+  hotdice_bronze:{id:'hotdice_bronze',name:'Hot Dice Bronze',icon:'🥉',scope:'passive · this turn',desc:'+250 the moment you trigger Hot Dice this turn.'},
+  hotdice_silver:{id:'hotdice_silver',name:'Hot Dice Silver',icon:'🥈',scope:'passive · this turn',desc:'+750 the moment you trigger Hot Dice this turn.'},
+  hotdice_gold:{id:'hotdice_gold',name:'Hot Dice Gold',icon:'🥇',scope:'passive · this turn',desc:'+1250 the moment you trigger Hot Dice this turn.'},
+  dynamo:{id:'dynamo',name:'Dynamo',icon:'⚡',scope:'passive · this turn',desc:'Hot Dice lets you keep rolling all six until you Farkle — and if you Farkle, Dynamo banks your turn points instead of losing them.'},
+  line_dance:{id:'line_dance',name:'Line Dance',icon:'💃',scope:'passive · this turn',desc:'This turn, every roll lets you set aside one of each face showing (100 pts each). Re-roll the rest and keep going while new faces appear — a roll with no new face ends your turn.'},
+  busted:{id:'busted',name:'Busted',icon:'💥',scope:'curse · this turn',desc:'BUSTED! You cannot roll at all this turn — your turn points are lost immediately and the turn passes.'},
+  double_trouble:{id:'double_trouble',name:'Double Trouble',icon:'🔢',scope:'passive · this turn',desc:'Every point you score this turn is doubled.'},
+  luck:{id:'luck',name:'Luck',icon:'🍀',scope:'passive · this turn',desc:'Hot Dice lets you roll again. Trigger Hot Dice twice in a row and you win the game instantly.'},
+  snake_eyes:{id:'snake_eyes',name:'Snake Eyes',icon:'🐍',scope:'passive · this turn',desc:"If your very first roll of a turn contains two or more 1s, +200 instantly."},
+  underdog:{id:'underdog',name:'Underdog',icon:'🐕',scope:'passive · this turn',desc:'If you have the lowest total at the start of your turn, +300 flat, applied immediately.'},
+  steal:{id:'steal',name:'Steal',icon:'🦝',scope:'once per game',desc:'After you bank 300+ in a turn, steal 500 points from any opponent (cannot take a player below 0).'},
+  iron_wall:{id:'iron_wall',name:'Iron Wall',icon:'🧱',scope:'passive · this turn',desc:'You cannot be targeted by another player\u2019s Steal card this turn.'},
+  second_wind:{id:'second_wind',name:'Second Wind',icon:'🌬️',scope:'once per game',desc:'The first time you would Farkle, re-roll your remaining dice one more time as if nothing happened.'},
+  greedy:{id:'greedy',name:'Greedy',icon:'🐷',scope:'passive · this turn',desc:'You may not bank until you have 1000+ turn points; then your final banked total is multiplied by 1.5.'},
+  double_or_nothing:{id:'double_or_nothing',name:'Double or Nothing',icon:'🎰',scope:'this turn · needs 5000+',desc:'Wager your entire total on your next roll: if it contains any scoring, your total doubles; if you Farkle, it drops to 0.'},
+  freeze:{id:'freeze',name:'Freeze',icon:'❄️',scope:'on draw · target',desc:'Target one opponent: the next time it\u2019s their turn, they must bank immediately after their FIRST roll — no re-roll allowed.'}
+};
+const CARD_ART={points_250:'🪙',points_500:'💰',points_750:'💎',points_1000:'👑',points_1250:'🏆',hotdice_bronze:'🔥',hotdice_silver:'✨',hotdice_gold:'🌟',dynamo:'⚡',line_dance:'💃',busted:'💥',double_trouble:'🎯',luck:'🍀',snake_eyes:'🐍',underdog:'🐕',steal:'🦝',iron_wall:'🛡️',second_wind:'🌬️',greedy:'🐷',double_or_nothing:'🎰',freeze:'❄️'};
+const CARD_IDS=Object.keys(CARDS);
+const ONCE_PER_GAME=new Set(['steal','second_wind']);
+/* Cute titles for non-winner players on the victory screen */
+const LOSE_TITLES=['🥀 Winner of Hearts','🫶 People’s Champion','💪 Strongest Loser Award','🌱 Seed of Future Champs','😇 Best Supporting Role','🎈 Closest to the Finish'];
+
+/* ================================================================
+   DECK SETTINGS (copies per card) — persisted in localStorage
+   ================================================================ */
+const DEFAULT_DECK={points_250:7,points_500:7,points_750:7,points_1000:7,points_1250:7,hotdice_bronze:7,hotdice_silver:7,hotdice_gold:7,dynamo:7,line_dance:7,busted:7,double_trouble:7,luck:1,snake_eyes:7,underdog:7,steal:7,iron_wall:7,second_wind:7,greedy:7,double_or_nothing:7,freeze:7};
+let DECK_SETTINGS=loadDeckSettings();
+function loadDeckSettings(){
+  try{
+    const raw=localStorage.getItem('farkle_deck_v2');
+    if(raw){const o=JSON.parse(raw);const out={};for(const id of CARD_IDS)out[id]=Math.max(0,Math.min(id==='luck'?1:49,(o[id]!==undefined?o[id]:DEFAULT_DECK[id])));return out;}
+  }catch(e){}
+  return Object.assign({},DEFAULT_DECK);
+}
+function saveDeckSettings(){try{localStorage.setItem('farkle_deck_v2',JSON.stringify(DECK_SETTINGS));}catch(e){}}
+function buildDeck(){
+  const d=[];
+  for(const id of CARD_IDS){const n=DECK_SETTINGS[id]||0;for(let i=0;i<n;i++)d.push(id);}
+  return d;
+}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ================================================================
+   AVATARS & THEMES
+   ================================================================ */
+const AVATARS=['🦊','🐼','🐸','🦄','🐯','🐙','👻','🤖','🐱','🐶','🦁','🐨'];
+const THEMES=[
+  {id:'midnight',name:'Midnight',color:'#0e131d'},
+  {id:'sunset',name:'Sunset',color:'#4a1f33'},
+  {id:'ocean',name:'Ocean',color:'#0d3a4a'},
+  {id:'forest',name:'Forest',color:'#1c3a24'},
+  {id:'candy',name:'Candy',color:'#3d2160'},
+  {id:'royal',name:'Royal',color:'#2a1f4d'}
+];
+function loadTheme(){try{return localStorage.getItem('farkle_theme')||'midnight';}catch(e){return'midnight';}}
+function applyTheme(id){
+  if(!THEMES.some(t=>t.id===id))id='midnight';
+  document.documentElement.dataset.theme=id;
+  try{localStorage.setItem('farkle_theme',id);}catch(e){}
+  buildThemePicker();
+}
+function buildThemePicker(){
+  const wrap=document.getElementById('themePicker');
+  if(!wrap)return;
+  const cur=document.documentElement.dataset.theme||'midnight';
+  wrap.innerHTML=THEMES.map(t=>`<button class="theme-dot" type="button" data-theme="${t.id}" title="${t.name}" aria-pressed="${t.id===cur}" style="background:${t.color}"></button>`).join('');
+  wrap.querySelectorAll('.theme-dot').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.theme)));
+}
+
+/* ================================================================
+   GAME STATE
+   ================================================================ */
+let G=null;
+let PENDING_FORCED_DRAW={}; // survives newGame() so tests can pre-seed draws
+let motionOn=()=>document.documentElement.dataset.motion!=='off';
+const wait=ms=>new Promise(r=>setTimeout(r,motionOn()?ms:Math.min(ms,60)));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+
+function newGame(playerSpecs){
+  G={
+    players:playerSpecs.map((sp,i)=>{
+      const name=typeof sp==='string'?sp:sp.name;
+      return{name,avatar:(typeof sp==='string'?'🦊':(sp.avatar||AVATARS[0])),isCpu:!!(typeof sp!=='string'&&sp.isCpu),disconnected:false,total:0,onBoard:false,turnPoints:0,usedCards:new Set(),effects:[],frozen:false,insuranceUsed:false,donWagered:false,donActive:false,firstRollDone:false,hotStreak:0};
+    }),
+    round:0,current:-1,phase:'setup',
+    dice:new Array(6).fill(0),inPlay:[0,1,2,3,4,5],
+    selection:new Set(),highlight:new Set(),rollMods:{},lastRoll:null,
+    deck:shuffleArr(buildDeck()),
+    log:[],asideLog:[],roundLog:[],winner:-1,animSeq:0,_statsRecorded:false,drawnCard:null,
+    _forcedRoll:null,_forcedDraw:Object.assign({},PENDING_FORCED_DRAW)
+  };
+}
+
+/* ---------- card effect helpers ---------- */
+function hasEffect(p,cardId){return p.effects.some(e=>e.cardId===cardId);}
+function canSave(p){return !hasEffect(p,'busted');} // Busted disables Farkle saves
+function currentMods(p){
+  return{
+    straightBonus:hasEffect(p,'line_dance')?500:0,
+    lineDance:hasEffect(p,'line_dance'),
+    doubleRoll:hasEffect(p,'double_trouble')
+  };
+}
+/* Line Dance: has this face already been set aside this turn? */
+function bankedHas(v){return (G&&G.lineDanceBanked||[]).includes(v);}
+function logTrigger(pi,cardId){
+  G.roundLog.push({playerIdx:pi,cardId});
+  addLog('lg-card',`<b>${esc(G.players[pi].name)}</b> ${CARDS[cardId].icon} <b>${CARDS[cardId].name}</b> activates!`);
+}
+
+/* ================================================================
+   LOG & TOAST
+   ================================================================ */
+function addLog(cls,html){
+  G.log.push({round:G.round,cls,html});
+  const list=document.getElementById('logList');
+  const li=document.createElement('li');
+  li.className=cls;
+  li.innerHTML=`<span style="color:var(--muted)">[R${G.round}]</span> ${html}`;
+  list.appendChild(li);
+  list.scrollTop=list.scrollHeight;
+  document.getElementById('logCount').textContent=G.log.length+' events';
+}
+
+/* ============ set-aside log ============ */
+function addAsideEntry(name,faces,pts){
+  if(!G)G={asideLog:[]};
+  G.asideLog=G.asideLog||[];
+  G.asideLog.push({name:name||'?',faces:faces.slice(),pts,round:G.round});
+  if(G.asideLog.length>120)G.asideLog.shift();
+  renderAsideLog();
+}
+function asideEntryLi(e){
+  const li=document.createElement('li');
+  if(e.bust){
+    li.classList.add('al-bust');
+    li.innerHTML=`<span class="al-round">[R${e.round}]</span>`+
+      `<span class="al-die al-fk">💥</span>`+
+      `<span class="al-pts">BUSTED · no rolls!</span>`;
+    return li;
+  }
+  if(e.chat){
+    li.classList.add('chat-item');
+    li.innerHTML=`<span class="al-who">${esc(e.name)}</span>💬 ${esc(e.text)}`;
+    return li;
+  }
+  if(e.farkle){
+    let pts='+'+e.pts;
+    if(e.reroll!=null)pts=`+${e.pts} → 🔥×${e.reroll}`;
+    if(e.hot)pts='🔥 '+pts.replace('+','');
+    li.innerHTML=`<span class="al-who">${esc(e.name)}</span><span class="al-round">[R${e.round}]</span>`+
+      (e.faces||[]).map(f=>`<span class="al-die">${f}</span>`).join('')+
+      `<span class="al-pts">${pts}</span>`;
+    if(e.hot)li.classList.add('al-hot');
+  }else{
+    let pts='+'+e.pts;
+    if(e.reroll!=null)pts=`+${e.pts} → 🔥×${e.reroll}`;
+    if(e.hot)pts='🔥 '+pts.replace('+','');
+    li.innerHTML=`<span class="al-round">[R${e.round}]</span>`+
+      (e.faces||[]).map(f=>`<span class="al-die">${f}</span>`).join('')+
+      `<span class="al-pts">${pts}${e.reroll!=null?` · 🔥×${e.reroll}`:''}</span>`;
+    if(e.hot)li.classList.add('al-hot');
+  }
+  return li;
+}
+function renderAsideLog(){
+  const list=document.getElementById('asideLogList');if(!list)return;
+  list.innerHTML='';
+  const entries=(G&&G.asideLog)||[];
+  (G&&G.players||[]).forEach(p=>{
+    const col=document.createElement('section');
+    col.className='aside-column';
+    col.innerHTML=`<h4>${esc(p.name)}</h4><ul></ul>`;
+    const target=col.querySelector('ul');
+    entries.filter(e=>e.name===p.name).slice().reverse().forEach(e=>target.appendChild(asideEntryLi(e)));
+    list.appendChild(col);
+  });
+  const cnt=document.getElementById('asideCount');
+  if(cnt)cnt.textContent=`(${entries.length})`;
+}
+let toastTimer;
+function toast(msg,ms){
+  if(ms===undefined)ms=2200;
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),ms);
+}
+
+/* ================================================================
+   DICE DOM
+   ================================================================ */
+const PIP_MAP={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const dieEls=[];
+function buildDice(){
+  const tray=document.getElementById('diceTray');
+  tray.innerHTML='';
+  dieEls.length=0;
+  for(let i=0;i<6;i++){
+    const d=document.createElement('div');
+    d.className='die empty';d.dataset.tray=i;d.tabIndex=-1;
+    let pips='';for(let k=1;k<=9;k++)pips+=`<span class="pip" data-p="${k}"></span>`;
+    d.innerHTML=`<div class="die-inner"><div class="pips">${pips}</div></div>`;
+    tray.appendChild(d);dieEls.push(d);
+  }
+}
+function setFace(el,v){
+  el.classList.toggle('empty',v===0);
+  const on=new Set(PIP_MAP[v]||[]);
+  el.querySelectorAll('.pip').forEach(p=>p.classList.toggle('on',on.has(+p.dataset.p)));
+}
+function resetTray(){
+  G.dice.fill(0);
+  dieEls.forEach(d=>{
+    d.className='die empty';
+    setFace(d,0);
+    document.getElementById('diceTray').appendChild(d);
+  });
+  document.getElementById('bankZone').innerHTML='';
+}
+
+/* ================================================================
+   ANIMATION HELPERS
+   ================================================================ */
+function tweenNumber(el,to,dur){
+  if(dur===undefined)dur=650;
+  const from=parseInt(el.dataset.val||'0',10);
+  el.dataset.val=to;
+  if(!motionOn()||from===to){el.textContent=fmt(to);return;}
+  const t0=performance.now();
+  function step(t){
+    const k=Math.min(1,(t-t0)/dur);
+    const e=1-Math.pow(1-k,3);
+    el.textContent=fmt(Math.round(from+(to-from)*e));
+    if(k<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function tweenTurnPoints(){
+  const p=G&&G.current>=0?G.players[G.current]:null;
+  const el=document.getElementById('turnTotal');
+  if(!p){el.dataset.val='0';el.textContent='0';return;}
+  tweenNumber(el,p.turnPoints);
+}
+
+/* All dice tumble together and land at the same time (simultaneous roll). */
+async function animateRoll(){
+  const seq=++G.animSeq;
+  const trays=G.inPlay.slice();
+  if(!motionOn()){trays.forEach(t=>setFace(dieEls[t],G.dice[t]));return;}
+  const intervals=trays.map(t=>{
+    dieEls[t].classList.add('tumbling');
+    return setInterval(()=>{if(G.animSeq===seq)setFace(dieEls[t],1+((Math.random()*6)|0));},70);
+  });
+  await wait(680+Math.random()*240);
+  if(G.animSeq!==seq)return;
+  trays.forEach((t,i)=>{
+    clearInterval(intervals[i]);
+    setFace(dieEls[t],G.dice[t]);
+    dieEls[t].classList.remove('tumbling');
+    dieEls[t].classList.add('landed');
+    setTimeout(()=>dieEls[t].classList.remove('landed'),360);
+  });
+}
+
+function animateSetAside(selTrays,breakdown){
+  const groupOf=new Map();
+  breakdown.forEach((b,gi)=>b.indices.forEach(li=>groupOf.set(li,Math.min(gi,2))));
+  selTrays.forEach((t,li)=>{
+    const el=dieEls[t];
+    document.getElementById('bankZone').appendChild(el);
+    el.classList.remove('scorable','selected','dimmed');
+    if(motionOn()){
+      el.classList.add('settled','glow-'+groupOf.get(li));
+      setTimeout(()=>el.classList.remove('settled','glow-0','glow-1','glow-2'),2100);
+    }
+  });
+}
+
+async function bustAnimation(){
+  const seq=G.animSeq;
+  if(motionOn()){
+    document.getElementById('gameScreen').classList.add('shaking');
+    document.getElementById('redFlash').classList.add('on');
+    setTimeout(()=>{document.getElementById('gameScreen').classList.remove('shaking');document.getElementById('redFlash').classList.remove('on');},650);
+  }
+  G.inPlay.forEach(t=>dieEls[t].classList.add('greyed'));
+  const fk=document.getElementById('farkleBanner');
+  fk.hidden=false;
+  await wait(motionOn()?1400:350);
+  if(G.animSeq===seq)fk.hidden=true;
+}
+
+async function hotDiceAnimation(){
+  const seq=G.animSeq;
+  if(motionOn()){
+    document.getElementById('goldFlash').classList.add('on');
+    setTimeout(()=>document.getElementById('goldFlash').classList.remove('on'),700);
+    G.inPlay.forEach(t=>{dieEls[t].classList.add('scorable');setTimeout(()=>dieEls[t].classList.remove('scorable'),1600);});
+  }
+  const hb=document.getElementById('hotBanner');
+  hb.hidden=false;
+  await wait(motionOn()?1500:400);
+  if(G.animSeq===seq)hb.hidden=true;
+}
+
+async function turnBanner(name){
+  if(!motionOn()){await wait(60);return;}
+  const tb=document.getElementById('turnBanner');
+  document.getElementById('tbName').textContent=name;
+  tb.hidden=false;tb.classList.remove('out');tb.classList.add('in');
+  await wait(950);
+  tb.classList.remove('in');tb.classList.add('out');
+  await wait(480);
+  tb.hidden=true;tb.classList.remove('out');
+}
+
+function spawnConfetti(container){
+  container.querySelectorAll('.confetti').forEach(e=>e.remove());
+  const colors=['#e8b64c','#4d8dff','#2fbf71','#e5484d','#ff6ec7','#40cdff'];
+  for(let i=0;i<70;i++){
+    const s=document.createElement('span');
+    s.className='confetti';
+    s.style.left=(Math.random()*100)+'%';
+    s.style.background=colors[i%colors.length];
+    s.style.animationDuration=(2.4+Math.random()*2)+'s';
+    s.style.animationDelay=(Math.random()*1)+'s';
+    container.appendChild(s);
+  }
+}
+
+/* ================================================================
+   PLAYER PANELS
+   ================================================================ */
+function buildPlayerPanels(){
+  const wrap=document.getElementById('players');
+  wrap.innerHTML='';
+  G.players.forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='player';el.id='player'+i;
+    el.innerHTML=`
+      <div class="p-name"><span class="avatar" id="avatar${i}">${esc(p.avatar)}</span><span>${esc(p.name)}${p.isCpu&&p.name!=='CPU'?' <span class="cpu-tag">CPU</span>':''}</span><span class="dot" title="${p.onBoard?'On the board':'Not on the board yet (needs 500+)'}"></span><span class="p-badges" id="badges${i}"></span></div>
+      <div class="p-rows"><span>Total <b id="total${i}" data-val="0">0</b></span><span>Turn <b class="tp" id="tptotal${i}" data-val="0">0</b></span></div>`;
+    wrap.appendChild(el);
+  });
+}
+function updatePlayerUI(i){
+  const p=G.players[i];
+  const el=document.getElementById('player'+i);
+  if(!el)return;
+  el.classList.toggle('active',i===G.current&&!p.disconnected);
+  el.classList.toggle('on-board',p.onBoard);
+  const av=document.getElementById('avatar'+i);
+  if(av)av.textContent=p.avatar||'🦊';
+  const badges=document.getElementById('badges'+i);
+  let h='';
+  if(p.disconnected){
+    const seconds=p.disconnectedUntil?Math.max(0,Math.ceil((p.disconnectedUntil-Date.now())/1000)):30;
+    h+=`<span class="disc-badge" title="Player disconnected">⚠️ DISCONNECTED ${seconds}s</span>`;
+  }
+  if(p.total>=10000)h+='<span class="badge crown" title="Reached 10,000 — wins at end of round">👑</span>';
+  for(const e of p.effects){
+    const c=CARDS[e.cardId];
+    h+=`<span class="badge" title="${esc(c.name)} (${esc(c.scope)}): ${esc(c.desc)}">${c.icon}</span>`;
+  }
+  if(p.frozen)h+='<span class="badge" title="Frozen: must bank after first roll">❄️</span>';
+  if(p.donActive)h+='<span class="badge" title="Double or Nothing wager in play">🎰</span>';
+  badges.innerHTML=h;
+}
+function updateAllPlayers(){G.players.forEach((p,i)=>updatePlayerUI(i));}
+
+/* ================================================================
+   RENDER / CONTROLS
+   ================================================================ */
+function render(){
+  if(!G)return;
+  const chat=document.getElementById('chatPanel');
+  if(chat)chat.classList.toggle('cpu-hidden',NET.mode==='local');
+  document.getElementById('roundNum').textContent=G.round||'—';
+  const p=G.players[G.current];
+  document.getElementById('turnWho').textContent=p?p.name:'—';
+  tweenTurnPoints();
+  G.players.forEach((q,i)=>{
+    const el=document.getElementById('tptotal'+i);
+    if(el)el.textContent=fmt(q.turnPoints);
+  });
+  updateAllPlayers();
+  // dice states
+  dieEls.forEach((d,t)=>{
+    d.classList.toggle('scorable',G.highlight.has(t)&&G.inPlay.includes(t));
+    d.classList.toggle('selected',G.selection.has(t));
+    d.classList.toggle('dimmed',G.phase==='choose'&&!G.highlight.has(t)&&G.inPlay.includes(t));
+  });
+  // chips
+  const chips=document.getElementById('breakdownChips');
+  if(G.lastRoll&&G.phase!=='idle'&&G.phase!=='rolling'){
+    chips.innerHTML=G.lastRoll.breakdown.map(b=>`<span class="chip gold">${esc(b.label)} = ${fmt(b.points)}</span>`).join('')
+      +(G.rollMods.doubleRoll?'<span class="chip">🔢 doubled</span>':'');
+  }else chips.innerHTML='';
+  // message + buttons (locked unless it's MY turn)
+  const msg=document.getElementById('messageLine');
+  const rollBtn=document.getElementById('rollBtn'),bankBtn=document.getElementById('bankBtn');
+  [rollBtn,bankBtn].forEach(b=>b.disabled=true);
+  const myTurn=NET.mode==='local'||(NET.mode==='host'?G.current===0:G.current===NET.myIndex);
+  const greedy=p?hasEffect(p,'greedy'):false;
+  rollBtn.textContent='🎲 Roll';
+  switch(G.phase){
+    case'idle':
+      if(!p)break;
+      if(myTurn)rollBtn.disabled=false;
+      msg.textContent=!myTurn?`${p.name} is rolling…`:(p.frozen?'❄️ Frozen! You must bank right after this first roll.':'Roll the dice — scoring dice are picked and set aside automatically.');
+      break;
+    case'rolling':msg.textContent='Rolling…';break;
+    case'choose':msg.textContent='Picking the best scoring dice…';break;
+    case'decide':
+      if(!p)break;
+      if(myTurn){
+        bankBtn.disabled=greedy&&p.turnPoints<1000;
+        rollBtn.disabled=false;
+        rollBtn.textContent=`🎲 Roll again (${G.inPlay.length})`;
+      }else rollBtn.textContent='🎲 Roll';
+      msg.textContent=!myTurn?`${p.name} is deciding…`:(greedy&&p.turnPoints<1000
+        ?`🐷 Greedy: bank locked until 1,000+ turn points (you have ${fmt(p.turnPoints)}). Re-roll!`
+        :`Bank ${fmt(p.turnPoints)} and end turn — or roll the remaining ${G.inPlay.length} die${G.inPlay.length>1?'s':''}.`);
+      bankBtn.textContent=greedy?`Bank ×1.5 (${fmt(Math.floor(p.turnPoints*1.5))})`:`Bank ${fmt(p.turnPoints)}`;
+      break;
+    case'farkle':msg.textContent='FARKLE!';break;
+    case'hotdice':msg.textContent='HOT DICE!';break;
+    case'transition':msg.textContent='Passing turn…';break;
+    case'draft':msg.textContent=p?`${p.name} is drawing a card…`:'Drawing cards…';break;
+    case'gameover':msg.textContent='Game over.';break;
+  }
+  scheduleSync(); // host pushes state to guests on every render
+}
+
+/* ================================================================
+   GAME FLOW
+   ================================================================ */
+function showGame(){
+  document.getElementById('setupScreen').hidden=true;
+  document.getElementById('lobbyScreen').hidden=true;
+  document.getElementById('victoryOverlay').hidden=true;
+  document.getElementById('gameScreen').hidden=false;
+}
+
+function startGame(playerSpecs){
+  newGame(playerSpecs);
+  showGame();
+  buildDice();buildPlayerPanels();
+  document.getElementById('logList').innerHTML='';
+  renderAsideLog();
+  addLog('lg-sys',`Game started with ${G.players.length} players. First to 10,000 (after equal turns) wins.`);
+  startRound();
+}
+
+async function startRound(){
+  G.round++;
+  G.roundLog=[];
+  addLog('lg-sys',`— Round ${G.round} begins —`);
+  startTurn(0);
+}
+
+/* ---------- card draw (deck, no choosing) — one per turn ---------- */
+async function drawCard(pi){
+  const p=G.players[pi];
+  let id;
+  const forced=(G._forcedDraw&&G._forcedDraw[pi])||PENDING_FORCED_DRAW[pi];
+  if(forced&&CARDS[forced]){
+    id=forced;
+    if(G._forcedDraw)delete G._forcedDraw[pi];
+    delete PENDING_FORCED_DRAW[pi];
+  }else if(isAuto(pi)||(NET.mode==='host'&&pi!==0)){
+    if(G.deck.length===0){G.deck=shuffleArr(buildDeck());addLog('lg-sys','🔀 Deck ran out — reshuffled.');}
+    id=G.deck.pop();
+  }else{
+    id=await chooseDrawCard(pi);
+  }
+  p.effects.push({cardId:id,source:'draw'});
+  await showCardReveal(pi,id,p.name);
+  addLog('lg-card',`<b>${esc(p.name)}</b> drew ${CARDS[id].icon} <b>${CARDS[id].name}</b>.`);
+  const instantPoints={points_250:250,points_500:500,points_750:750,points_1000:1000,points_1250:1250}[id];
+  if(instantPoints){p.turnPoints+=instantPoints;logTrigger(pi,id);tweenTurnPoints();toast(`${CARDS[id].icon} ${CARDS[id].name}: +${fmt(instantPoints)}!`);}
+  updatePlayerUI(pi);
+  if(id==='freeze')await chooseFreezeTarget(pi);
+  if(NET.mode==='host')NET.conns.forEach(c=>{try{c.send({type:'cardDraw',pi,cardId:id,name:p.name});}catch(e){}});
+  scheduleSync();
+  if(id==='busted'){
+    // BUSTED! No rolls allowed this turn — turn points lost immediately.
+    G.asideLog.push({name:p.name,bust:true,pts:0,round:G.round});
+    if(G.asideLog.length>120)G.asideLog.shift();renderAsideLog();
+    await bustAnimation();
+    addLog('lg-bad',`💥 <b>${esc(p.name)}</b> drew BUSTED — no rolls this turn, all points lost!`);
+    p.turnPoints=0;
+    await wait(motionOn()?400:80);
+    endTurn();
+    return;
+  }
+}
+
+function renderDeckArea(){
+  const area=document.getElementById('inlineDeck');
+  if(!area||!G)return;
+  const canPick=G.current>=0&&G.phase==='turnstart'&&G.players[G.current]&&!isAuto(G.current);
+  let cardHTML='';
+  if(G.drawnCard&&CARDS[G.drawnCard]){
+    const c=CARDS[G.drawnCard];
+    cardHTML=`<div class="inline-drawn-card" aria-label="Drawn card: ${esc(c.name)}"><span class="id-logo">${c.icon}</span><span class="id-art">${CARD_ART[G.drawnCard]||c.icon}</span><span class="id-name">${esc(c.name)}</span><span class="id-info" tabindex="0" aria-label="About: ${esc(c.desc)}"><span class="card-tip scoped"><b>${esc(c.name)}</b> · <small style="opacity:.75">${esc(c.scope)}</small><br>${esc(c.desc)}</span></span></div>`;
+  }
+  area.innerHTML=`<div class="deck-stack" aria-label="Face-down reward card deck"><span>🎴</span><b>${G.deck.length}</b></div>${cardHTML}`;
+  const acts=document.getElementById('deckActions');
+  if(acts)acts.innerHTML=canPick?`<button id="reshuffleDeckBtn" class="btn" type="button" ${G.drawnCard?'disabled':''}>🔀 Reshuffle</button><button id="drawDeckBtn" class="btn primary" type="button" ${G.drawnCard?'disabled':''}>🎴 Pick card</button>`:'';
+  const reshuffle=document.getElementById('reshuffleDeckBtn');
+  if(reshuffle)reshuffle.onclick=()=>{G.deck=shuffleArr(G.deck.length?G.deck:buildDeck());addLog('lg-sys','🔀 Deck reshuffled.');renderDeckArea();};
+}
+
+function chooseDrawCard(pi){
+  return new Promise(resolve=>{
+    let done=false;
+    const draw=()=>{if(done)return;done=true;if(G.deck.length===0)G.deck=shuffleArr(buildDeck());resolve(G.deck.pop());};
+    renderDeckArea();
+    const button=document.getElementById('drawDeckBtn');
+    if(button)button.onclick=draw;
+  });
+}
+window.__autoPick=()=>{const b=document.getElementById('drawDeckBtn');if(b&&!b.disabled)b.click();};
+
+function showCardReveal(pi,id,nameOverride){
+  return new Promise(res=>{
+    G.drawnCard=id;
+    renderDeckArea();
+    setTimeout(res,motionOn()?350:40);
+  });
+}
+
+function chooseFreezeTarget(pi){
+  if(isAuto(pi)){
+    const targets=G.players.map((q,qi)=>qi===pi?null:qi).filter(qi=>qi!==null);
+    const target=targets[(Math.random()*targets.length)|0];
+    G.players[target].frozen=true;
+    logTrigger(pi,'freeze');
+    addLog('lg-card',`<b>${esc(G.players[target].name)}</b> is frozen this turn.`);
+    updatePlayerUI(target);
+    return Promise.resolve();
+  }
+  return new Promise(res=>{
+    let done=false;
+    const finish=()=>{if(done)return;done=true;clearTimeout(to);res();};
+    const to=setTimeout(finish,25000); // safety: skip freeze if no answer (e.g. disconnect)
+    const btns=G.players.map((q,qi)=>qi===pi?null:{label:`❄️ ${esc(q.name)}`,cls:'',fn:()=>{G.players[qi].frozen=true;logTrigger(pi,'freeze');addLog('lg-card',`<b>${esc(G.players[qi].name)}</b> is frozen this turn.`);updatePlayerUI(qi);finish();}}).filter(Boolean);
+    showPrompt('❄️ Freeze — choose a target','Pick an opponent to freeze this round (they must bank after their first roll).',btns,pi);
+  });
+}
+
+/* ---------- turn start ---------- */
+async function startTurn(pi){
+  G.current=pi;
+  const p=G.players[pi];
+  p.turnPoints=0;p.firstRollDone=false;p.hotStreak=0;
+  G.lineDanceBanked=[]; // Line Dance: faces already set aside this turn (re-rolls may only use NEW faces)
+  p.effects=[];p.frozen=false;p.insuranceUsed=false;p.donWagered=false;p.donActive=false;
+  G.inPlay=[0,1,2,3,4,5];
+  G.selection.clear();G.highlight.clear();G.lastRoll=null;
+  resetTray();
+  G.drawnCard=null; // clear last player's card so the new turn can pick again
+  renderDeckArea();
+  document.getElementById('promptPanel').hidden=true;
+  addLog('lg-sys',`<b>${esc(p.name)}</b>\u2019s turn.`);
+  G.phase='turnstart';render();
+
+  // Draw this turn's card (CPU / disconnected players draw automatically)
+  const auto=isAuto(pi);
+  if(auto){
+    await wait(motionOn()?500:80);
+    await drawCard(pi);
+  }else{
+    await drawCard(pi);
+  }
+
+  // Underdog
+  if(hasEffect(p,'underdog')){
+    const min=Math.min(...G.players.map(q=>q.total));
+    if(p.total<=min){
+      p.turnPoints+=300;
+      logTrigger(pi,'underdog');
+      toast('🐕 Underdog: +300!');
+    }
+  }
+  G.phase='turnstart';render();
+
+  // Double or Nothing prompt
+  if(hasEffect(p,'double_or_nothing')&&!p.donWagered&&p.total>=5000){
+    if(auto){
+      p.donActive=true;p.donWagered=true;logTrigger(pi,'double_or_nothing');
+      addLog('lg-card',`🎰 <b>${esc(p.name)}</b> wagers everything on Double or Nothing!`);
+    }else{
+      showPrompt('🎰 Double or Nothing',
+        `Your total is ${fmt(p.total)} (5000+). Wager your <b>entire total</b> on your next roll? A scoring roll doubles it; a Farkle drops it to 0.`,
+        [
+          {label:`🎰 Wager ${fmt(p.total)}`,cls:'danger',fn:()=>{p.donActive=true;p.donWagered=true;logTrigger(pi,'double_or_nothing');hidePrompt();beginTurnIdle();}},
+          {label:'Pass (keep total)',cls:'',fn:()=>{p.donWagered=true;hidePrompt();beginTurnIdle();}}
+        ],pi);
+      return;
+    }
+  }
+  beginTurnIdle();
+}
+
+function beginTurnIdle(){
+  G.phase='idle';render();
+  if(G&&G.current>=0&&isAuto(G.current))cpuPlayTurn();
+}
+/* True when the player must be played automatically (CPU or disconnected online). */
+function isAuto(i){const q=G&&G.players&&G.players[i];return !!(q&&(q.isCpu||q.disconnected));}
+
+/* ---------- prompts (DoN / Steal / Freeze) ---------- */
+function showPrompt(title,html,buttons,forPlayer){
+  if(forPlayer===undefined)forPlayer=G.current;
+  // Route to a remote player when hosting online
+  if(NET.mode==='host'){
+    const conn=NET.playerConns.get(forPlayer);
+    if(conn){
+      NET.pendingPrompt={conn,buttons};
+      try{conn.send({type:'prompt',title,html,labels:buttons.map(b=>b.label)});}catch(e){}
+      return;
+    }
+  }
+  const panel=document.getElementById('promptPanel');
+  panel.innerHTML=`<h3>${title}</h3><div style="font-size:14px;color:var(--muted);margin-bottom:10px">${html}</div><div class="p-btns"></div>`;
+  const wrap=panel.querySelector('.p-btns');
+  buttons.forEach(b=>{
+    const el=document.createElement('button');
+    el.className='btn '+b.cls;el.type='button';el.textContent=b.label;
+    el.onclick=()=>b.fn();
+    wrap.appendChild(el);
+  });
+  panel.hidden=false;
+}
+function hidePrompt(){document.getElementById('promptPanel').hidden=true;}
+
+/* ---------- rolling ---------- */
+async function onRoll(){
+  if(!G||G.phase!=='idle')return;
+  const p=G.players[G.current];
+  if(hasEffect(p,'line_dance'))return lineDanceTurn(p); // Line Dance runs its own roll loop
+  G.phase='rolling';render();hidePrompt();
+  // roll values
+  let vals;
+  if(G._forcedRoll){vals=G._forcedRoll.slice();G._forcedRoll=null;}
+  else{vals=G.inPlay.map(()=>1+((Math.random()*6)|0));}
+  G.inPlay.forEach((t,pos)=>G.dice[t]=vals[pos]);
+  await animateRoll();
+  if(!G||G.phase!=='rolling')return;
+
+  const inPlayVals=G.inPlay.map(i=>G.dice[i]);
+  G.rollMods=currentMods(p);
+  const roll=scoreRoll(inPlayVals,G.rollMods);
+  G.lastRoll=roll;
+
+  // Snake Eyes (first roll of turn)
+  if(!p.firstRollDone){
+    p.firstRollDone=true;
+    if(hasEffect(p,'snake_eyes')&&inPlayVals.filter(v=>v===1).length>=2){
+      p.turnPoints+=200;
+      logTrigger(G.current,'snake_eyes');
+      toast('🐍 Snake Eyes: +200!');
+      tweenTurnPoints();
+    }
+  }
+
+  // Double or Nothing: wager settles on this roll (scoring -> double, Farkle handled in farkleSequence)
+  if(p.donActive&&roll.points>0){
+    p.total*=2;
+    p.donActive=false;
+    logTrigger(G.current,'double_or_nothing');
+    tweenNumber(document.getElementById('total'+G.current),p.total);
+    updatePlayerUI(G.current);
+    toast(`🎰 Double or Nothing: total doubled to ${fmt(p.total)}!`);
+    addLog('lg-card',`🎰 <b>${esc(p.name)}</b> wins the wager — total doubles to <b>${fmt(p.total)}</b>!`);
+  }
+
+  // Frozen: must bank after this roll — auto set-aside everything that scores, then forced bank.
+  // (A full clear skips Hot Dice for frozen players: freeze means no re-roll, period.)
+  if(p.frozen&&roll.points>0){
+    G.phase='choose';render();
+    autoSelectBest();
+    onSetAside();
+    G.phase='transition';render();
+    toast('❄️ Frozen — forced bank!');
+    await wait(motionOn()?900:200);
+    return doBank(true);
+  }
+
+  if(roll.points===0){
+    // no scoring at all
+    if(canSave(p)&&hasEffect(p,'second_wind')&&!p.usedCards.has('second_wind')){
+      p.usedCards.add('second_wind');
+      logTrigger(G.current,'second_wind');
+      toast('🌬️ Second Wind! Re-rolling…',2000);
+      G.phase='transition';render();
+      await wait(motionOn()?1100:250);
+      G.phase='idle';render();
+      return onRoll();
+    }
+    return farkleSequence();
+  }
+
+  // scoring available -> choose phase (auto-select + auto set-aside)
+  G.phase='choose';
+  const union=scoringUnion(inPlayVals,G.rollMods);
+  G.highlight=new Set([...union].map(pos=>G.inPlay[pos]));
+  G.selection.clear();
+  render();
+  if(isAuto(G.current)){await cpuChooseAndDecide();return;}
+  await autoFlow();
+}
+
+/* Auto flow: highlight best selection (blue), pause, set aside with transition */
+async function autoFlow(){
+  if(!G||G.phase!=='choose')return;
+  const p=G.players[G.current];
+  await wait(motionOn()?180:60);
+  if(G.phase!=='choose')return;
+  autoSelectBest();
+  await wait(motionOn()?350:120);
+  if(G.phase!=='choose')return;
+  onSetAside();
+}
+
+/* CPU brain: pick set-aside, then decide bank vs re-roll */
+async function cpuChooseAndDecide(){
+  const p=G.players[G.current];
+  await wait(motionOn()?500:80);
+  if(G.phase!=='choose')return;
+  autoSelectBest();
+  await wait(motionOn()?700:100);
+  if(G.phase!=='choose')return;
+  onSetAside();
+  // decide phase (or turn already ended via Hot Dice / Farkle)
+  while(G&&G.current===G.players.indexOf(p)&&G.phase==='decide'){
+    await wait(motionOn()?700:100);
+    if(G.phase!=='decide')break;
+    const greedy=hasEffect(p,'greedy');
+    const canBank=!greedy||p.turnPoints>=1000;
+    let bank=false;
+    if(!canBank)bank=false;
+    else if(p.turnPoints>=800)bank=true;
+    else if(p.total+p.turnPoints>=9500)bank=true;
+    else if(G.inPlay.length<=2&&p.turnPoints>=400)bank=true;
+    else bank=p.turnPoints>=350&&Math.random()<0.55;
+    if(bank){doBank(false);break;}
+    G.phase='idle';render();
+    await onRoll();
+  }
+}
+
+/* ---------- selection & set-aside ---------- */
+function onDieClick(trayIdx){
+  if(!G||G.phase!=='choose')return;
+  if(!G.inPlay.includes(trayIdx))return;
+  if(G.selection.has(trayIdx))G.selection.delete(trayIdx);
+  else G.selection.add(trayIdx);
+  render();
+}
+
+function autoSelectBest(){
+  if(!G||G.phase!=='choose')return;
+  const inPlayVals=G.inPlay.map(i=>G.dice[i]);
+  const sels=allValidSelections(inPlayVals,G.rollMods);
+  if(!sels.length)return;
+  let best=sels[0];
+  for(const s of sels)if(s.points>best.points)best=s;
+  G.selection=new Set(best.indices.map(pos=>G.inPlay[pos]));
+  render();
+}
+
+function onSetAside(){
+  if(!G||G.phase!=='choose')return;
+  const p=G.players[G.current];
+  const inPlayVals=G.inPlay.map(i=>G.dice[i]);
+  const selTrays=G.inPlay.filter(t=>G.selection.has(t));
+  if(selTrays.length===0)return;
+  const sub=selTrays.map(t=>G.dice[t]);
+  const r=scoreRoll(sub,G.rollMods);
+  if(r.points===0||r.usedDiceIndices.length!==sub.length){
+    toast('⚠️ That\u2019s not a valid scoring selection');return;
+  }
+  p.turnPoints+=r.points;
+  animateSetAside(selTrays,r.breakdown);
+  addAsideEntry(p.name,sub,r.points);
+  tweenTurnPoints();
+  addLog('lg-good',`<b>${esc(p.name)}</b> set aside ${esc(r.breakdown.map(b=>b.label).join(' + '))} → <b>+${fmt(r.points)}</b> (turn ${fmt(p.turnPoints)})`);
+
+  const straightHot=hasEffect(p,'line_dance')&&isStraight(inPlayVals);
+  if(selTrays.length===G.inPlay.length&&!p.frozen&&(!isStraight(inPlayVals)||straightHot)){
+    return hotDiceSequence();
+  }
+  G.inPlay=G.inPlay.filter(t=>!G.selection.has(t));
+  G.selection.clear();G.highlight.clear();
+  G.phase='decide';render();
+}
+
+/* ---------- Line Dance: set aside one of each NEW face (100 each), re-roll the rest, keep going while new faces appear ---------- */
+async function lineDanceTurn(p){
+  G.lineDanceBanked=[];
+  addLog('lg-card',`💃 <b>${esc(p.name)}</b> has Line Dance — set aside one of each face (100 each) and keep rolling!`);
+  while(G&&G.phase!=='gameover'){
+    if(G.inPlay.length===0){
+      G.inPlay=[0,1,2,3,4,5];
+      dieEls.forEach(d=>{document.getElementById('diceTray').appendChild(d);d.classList.remove('greyed');});
+      document.getElementById('bankZone').innerHTML='';
+    }
+    G.selection.clear();G.highlight.clear();G.lastRoll=null;
+    G.inPlay.forEach(t=>G.dice[t]=1+((Math.random()*6)|0));
+    G.phase='rolling';render();
+    await animateRoll();
+    if(!G||G.phase!=='rolling')return;
+    const vals=G.inPlay.map(i=>G.dice[i]);
+    const newFaces=[...new Set(vals)].filter(v=>!bankedHas(v));
+    if(newFaces.length===0){
+      addLog('lg-hot',`💃 <b>${esc(p.name)}</b> rolled no new faces — Line Dance ends.`);
+      G.phase='transition';render();
+      await wait(motionOn()?500:100);
+      return doBank(false);
+    }
+    const selTrays=[];
+    for(const f of newFaces){const t=G.inPlay.find(t=>G.dice[t]===f&&!selTrays.includes(t));if(t!=null)selTrays.push(t);}
+    G.lineDanceBanked.push(...newFaces);
+    p.turnPoints+=newFaces.length*100;
+    animateSetAside(selTrays,[{label:'New faces ×'+newFaces.length,points:newFaces.length*100,indices:selTrays}]);
+    addAsideEntry(p.name,selTrays.map(t=>G.dice[t]),newFaces.length*100);
+    tweenTurnPoints();
+    addLog('lg-good',`💃 <b>${esc(p.name)}</b> sets aside ${newFaces.join(', ')} → <b>+${fmt(newFaces.length*100)}</b> (turn ${fmt(p.turnPoints)})`);
+    G.inPlay=G.inPlay.filter(t=>!selTrays.includes(t));
+    await wait(motionOn()?450:80);
+  }
+}
+
+/* ---------- hot dice (reward only; Dynamo/Luck may keep rolling) ---------- */
+async function hotDiceSequence(){
+  const p=G.players[G.current];
+  G.phase='hotdice';render();
+  addLog('lg-hot',`🔥 <b>${esc(p.name)}</b> triggers <b>HOT DICE</b>!`);
+  let bonus=0;const fired=[];
+  for(const e of p.effects){
+    if(e.cardId==='hotdice_bronze'){bonus+=250;fired.push('hotdice_bronze');}
+    else if(e.cardId==='hotdice_silver'){bonus+=750;fired.push('hotdice_silver');}
+    else if(e.cardId==='hotdice_gold'){bonus+=1250;fired.push('hotdice_gold');}
+  }
+  if(bonus>0){
+    p.turnPoints+=bonus;
+    fired.forEach(id=>logTrigger(G.current,id));
+    toast(`🔥 Hot Dice bonus: +${fmt(bonus)}!`);
+    tweenTurnPoints();
+  }
+  const hasDynamo=canSave(p)&&hasEffect(p,'dynamo');
+  const hasLuck=hasEffect(p,'luck');
+  // Luck: two Hot Dice in a row = instant win
+  if(hasLuck){
+    p.hotStreak=(p.hotStreak||0)+1;
+    logTrigger(G.current,'luck');
+    if(p.hotStreak>=2){
+      toast('🍀 LUCK! Two Hot Dice in a row — instant win!',3000);
+      document.getElementById('hotSub').textContent='Luck wins the game!';
+      await hotDiceAnimation();
+      return gameOverFor(G.current);
+    }else{
+      toast('🍀 Luck: 1st Hot Dice — chain another to win instantly!');
+    }
+  }
+  const keepRolling=hasDynamo||hasLuck;
+  document.getElementById('hotSub').textContent=keepRolling?'Keep rolling all six!':'Sweet reward!';
+  await hotDiceAnimation();
+  if(keepRolling){
+    G.inPlay=[0,1,2,3,4,5];
+    G.selection.clear();G.highlight.clear();G.lastRoll=null;
+    // move banked dice back to tray (all six roll again)
+    dieEls.forEach(d=>{document.getElementById('diceTray').appendChild(d);d.classList.remove('greyed');});
+    document.getElementById('bankZone').innerHTML='';
+    G.phase='idle';render();
+    await wait(motionOn()?400:80);
+    onRoll();
+  }else{
+    // reward only — bank the turn and pass (greedy/steal rules still apply)
+    addLog('lg-hot',`🔥 Hot Dice reward collected — banking ${fmt(p.turnPoints)}.`);
+    G.phase='transition';render();
+    await wait(motionOn()?500:100);
+    doBank(false);
+  }
+}
+
+/* ---------- farkle ---------- */
+async function farkleSequence(){
+  const p=G.players[G.current];
+  G.phase='farkle';render();
+  document.getElementById('fkSub').textContent=p.turnPoints>0?`${fmt(p.turnPoints)} turn points lost`:'Turn points lost';
+  await bustAnimation();
+  // Double or Nothing: Farkle while waging -> lose the entire total
+  if(p.donActive){
+    p.total=0;
+    p.donActive=false;
+    logTrigger(G.current,'double_or_nothing');
+    tweenNumber(document.getElementById('total'+G.current),0);
+    updatePlayerUI(G.current);
+    addLog('lg-bad',`🎰 <b>${esc(p.name)}</b> loses the Double or Nothing wager — total wiped to <b>0</b>.`);
+  }
+  let saved=0;
+  // Dynamo: keep (bank) all turn points on Farkle — unless Busted disables saves
+  if(canSave(p)&&hasEffect(p,'dynamo')){
+    saved=p.turnPoints;
+    logTrigger(G.current,'dynamo');
+  }
+  if(saved>0){
+    let amt=saved;
+    if(!p.onBoard&&amt<500){amt=0;addLog('lg-bad',`⚡ Dynamo paid ${fmt(saved)}, but below the 500 minimum entry — nothing banked.`);}
+    else{
+      p.onBoard=true;p.total+=amt;
+      tweenNumber(document.getElementById('total'+G.current),p.total);
+      addLog('lg-good',`⚡ <b>${esc(p.name)}</b>\u2019s Dynamo saved <b>${fmt(amt)}</b> points on the Farkle.`);
+    }
+  }else{
+    addLog('lg-bad',`💥 <b>${esc(p.name)}</b> FARKLED — ${fmt(p.turnPoints)} turn points lost.`);
+    if(hasEffect(p,'busted'))addLog('lg-card',`💥 Busted: no saves allowed this round.`);
+  }
+  G.asideLog.push({name:p.name,farkle:true,saved,round:G.round});
+  if(G.asideLog.length>120)G.asideLog.shift();renderAsideLog();
+  p.turnPoints=0;
+  G.inPlay.forEach(t=>dieEls[t].classList.remove('greyed'));
+  await wait(motionOn()?500:100);
+  endTurn();
+}
+
+/* ---------- banking ---------- */
+function doBank(forced){
+  const p=G.players[G.current];
+  let amt=p.turnPoints;
+  if(hasEffect(p,'greedy')&&!forced)amt=Math.floor(amt*1.5);
+  if(!p.onBoard&&amt<500){
+    addLog('lg-bad',`<b>${esc(p.name)}</b> banked ${fmt(amt)} — below the 500 minimum entry, so nothing counts.`);
+    amt=0;
+  }else if(amt>0){
+    p.onBoard=true;
+  }
+  p.total+=amt;p.turnPoints=0;
+  tweenNumber(document.getElementById('total'+G.current),p.total);
+  tweenTurnPoints();
+  updatePlayerUI(G.current);
+  if(amt>0)addLog('lg-good',`🏦 <b>${esc(p.name)}</b> banks <b>${fmt(amt)}</b> → total ${fmt(p.total)}.`);
+
+  // Steal prompt (skipped for auto-played disconnected players)
+  if(!forced&&!p.disconnected&&amt>=300&&hasEffect(p,'steal')&&!p.usedCards.has('steal')){
+    const targets=G.players.map((q,i)=>({q,i})).filter(t=>t.i!==G.current);
+    const valid=targets.filter(t=>!hasEffect(t.q,'iron_wall')&&t.q.total>0);
+    if(valid.length){
+      showPrompt('🦝 Steal',`You banked ${fmt(amt)} (300+). Steal 500 points from an opponent:`,
+        targets.map(t=>{
+          const walled=hasEffect(t.q,'iron_wall');
+          return{
+            label:`${walled?'🧱':'🦝'} ${esc(t.q.name)} (${fmt(t.q.total)})`,
+            cls:'',
+            fn:()=>{
+              if(walled){
+                logTrigger(t.i,'iron_wall');
+                addLog('lg-card',`🧱 <b>${esc(t.q.name)}</b>\u2019s Iron Wall blocks the steal!`);
+                toast('🧱 Blocked by Iron Wall!');
+                hidePrompt();endTurn();return;
+              }
+              const take=Math.min(500,t.q.total);
+              t.q.total-=take;p.total+=take;
+              p.usedCards.add('steal');
+              logTrigger(G.current,'steal');
+              tweenNumber(document.getElementById('total'+t.i),t.q.total);
+              tweenNumber(document.getElementById('total'+G.current),p.total);
+              updatePlayerUI(t.i);updatePlayerUI(G.current);
+              addLog('lg-card',`🦝 <b>${esc(p.name)}</b> steals <b>${fmt(take)}</b> from <b>${esc(t.q.name)}</b>!`);
+              hidePrompt();endTurn();
+            }
+          };
+        }).concat([{label:'Skip steal',cls:'',fn:()=>{hidePrompt();endTurn();}}]),G.current);
+      return;   // wait for the player's choice — do NOT end turn yet
+    }
+  }
+  endTurn();
+}
+
+/* ---------- turn passing / rounds / win ---------- */
+async function endTurn(){
+  G.phase='transition';render();
+  const next=(G.current+1)%G.players.length;
+  await turnBanner(G.players[next].name);
+  if(next===0){
+    const maxTotal=Math.max(...G.players.map(p=>p.total));
+    if(maxTotal>=10000)return gameOver();
+    startRound();
+  }else{
+    startTurn(next);
+  }
+}
+
+function gameOverFor(forcedWinner){
+  let winner=forcedWinner;
+  if(winner===undefined||winner<0){
+    winner=0;
+    G.players.forEach((p,i)=>{if(p.total>G.players[winner].total)winner=i;});
+  }
+  finishGame(winner);
+}
+
+function gameOver(){gameOverFor(undefined);}
+
+function finishGame(winner){
+  G.phase='gameover';render();
+  G.winner=winner;
+  const ov=document.getElementById('victoryOverlay');
+  document.getElementById('vTitle').textContent=`🏆 ${esc(G.players[winner].name)} wins!`;
+  document.getElementById('vSub').textContent=`Reached ${fmt(G.players[winner].total)} points after ${G.round} round${G.round>1?'s':''}.`;
+  const stand=document.getElementById('vStandings');
+  stand.innerHTML='';
+  [...G.players].sort((a,b)=>b.total-a.total).forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='standing'+(i===0?' first':'');
+    const title=i===0?`👑 ${esc(G.players[winner].name)===esc(p.name)?'Champion':p.name}`:`${LOSE_TITLES[i-1%LOSE_TITLES.length]}`;
+    el.innerHTML=`<span>${i+1}. ${title}</span><span>${fmt(p.total)}</span>`;
+    stand.appendChild(el);
+  });
+  ov.hidden=false;
+  spawnConfetti(ov.querySelector('.modal-card'));
+  addLog('lg-hot',`🏆 <b>${esc(G.players[winner].name)}</b> wins the game with ${fmt(G.players[winner].total)}!`);
+  recordResults();
+}
+
+/* ================================================================
+   STATS (wins by name, localStorage + online sync)
+   ================================================================ */
+function loadStats(){try{return JSON.parse(localStorage.getItem('farkle_stats')||'{}');}catch(e){return{};}}
+function saveStats(s){try{localStorage.setItem('farkle_stats',JSON.stringify(s));}catch(e){}}
+function recordResults(){
+  if(!G||G._statsRecorded)return;
+  G._statsRecorded=true;
+  const s=loadStats();
+  G.players.forEach(p=>{
+    if(!s[p.name])s[p.name]={wins:0,games:0,best:0};
+    s[p.name].games++;
+    if(G.winner>=0&&G.players[G.winner]&&G.players[G.winner].name===p.name)s[p.name].wins++;
+    if(p.total>s[p.name].best)s[p.name].best=p.total;
+  });
+  saveStats(s);
+}
+function renderStats(){
+  const s=loadStats();
+  const rows=Object.keys(s).map(n=>({name:n,...s[n]})).sort((a,b)=>b.wins-a.wins||b.best-a.best);
+  const wrap=document.getElementById('statsList');
+  if(!rows.length){wrap.innerHTML='<p style="color:var(--muted)">No games recorded yet. Play a game to start tracking wins!</p>';return;}
+  wrap.innerHTML=rows.map((r,i)=>`<div class="stat-row${i===0?' first':''}"><span class="s-name">${esc(r.name)}</span><span class="s-nums">${r.wins}W / ${r.games}G · best ${fmt(r.best)}</span></div>`).join('');
+}
+
+/* ================================================================
+   SETUP SCREEN + DECK SETTINGS
+   ================================================================ */
+let selectedAvatar=AVATARS[0];
+function buildAvatarPicker(){
+  const wrap=document.getElementById('avatarRow');
+  if(!wrap)return;
+  wrap.innerHTML=AVATARS.map((avatar,i)=>`<button class="avatar pick" type="button" data-avatar="${avatar}" aria-label="Choose avatar ${i+1}" aria-pressed="${avatar===selectedAvatar}">${avatar}</button>`).join('');
+  wrap.querySelectorAll('[data-avatar]').forEach(button=>button.addEventListener('click',()=>{
+    selectedAvatar=button.dataset.avatar;
+    wrap.querySelectorAll('[data-avatar]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  }));
+}
+function buildDeckList(){
+  const wrap=document.getElementById('deckList');
+  wrap.innerHTML=CARD_IDS.map(id=>{
+    const c=CARDS[id];const n=DECK_SETTINGS[id]||0;
+    return`<div class="deck-row"><span class="d-name">${c.icon} ${esc(c.name)}</span>
+      <span class="stepper">
+        <button type="button" data-id="${id}" data-d="-1" aria-label="Remove a ${esc(c.name)} card">−</button>
+        <span class="d-count" id="dc-${id}">${n}</span>
+        <button type="button" data-id="${id}" data-d="1" aria-label="Add a ${esc(c.name)} card">+</button>
+      </span></div>`;
+  }).join('');
+  wrap.querySelectorAll('.stepper button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const id=b.dataset.id,d=+b.dataset.d;
+      DECK_SETTINGS[id]=Math.max(0,Math.min(id==='luck'?1:49,(DECK_SETTINGS[id]||0)+d));
+      document.getElementById('dc-'+id).textContent=DECK_SETTINGS[id];
+      updateDeckSize();saveDeckSettings();
+    });
+  });
+  updateDeckSize();
+}
+function updateDeckSize(){
+  const total=CARD_IDS.reduce((s,id)=>s+(DECK_SETTINGS[id]||0),0);
+  document.getElementById('deckSize').textContent=total;
+}
+
+/* ================================================================
+   RULES MODAL / WIRING
+   ================================================================ */
+function buildRulesCardList(){
+  const wrap=document.getElementById('rulesCardList');
+  wrap.innerHTML=CARD_IDS.map(id=>{
+    const c=CARDS[id];
+    return`<div><b>${c.icon} ${esc(c.name)}</b> <span style="color:var(--blue);font-size:11px;text-transform:uppercase">${esc(c.scope)}</span><br>${esc(c.desc)}</div>`;
+  }).join('');
+}
+function openRules(){document.getElementById('rulesModal').hidden=false;}
+function closeRules(){document.getElementById('rulesModal').hidden=true;}
+function openDeck(){buildDeckList();document.getElementById('deckModal').hidden=false;}
+function closeDeck(){document.getElementById('deckModal').hidden=true;}
+function openStats(){renderStats();document.getElementById('statsModal').hidden=false;}
+function closeStats(){document.getElementById('statsModal').hidden=true;}
+
+function bindControls(){
+  document.getElementById('rollBtn').addEventListener('click',actRoll);
+  document.getElementById('bankBtn').addEventListener('click',actBank);
+  // chat
+  const sendChat=()=>{
+    const inp=document.getElementById('chatInput');
+    const text=inp.value.trim();
+    if(!text)return;
+    inp.value='';
+    const sender=G&&G.players[NET.mode==='guest'?NET.myIndex:0];
+    addChatMsg(sender?sender.name:null,text);
+    spawnFloatBubble(text.length<=4?text:'💬');
+    if(NET.mode==='guest')netSend({a:'chat',text});
+    else if(NET.mode==='host')broadcastChat(sender?sender.name:'Host',text);
+  };
+  document.getElementById('chatSendBtn').addEventListener('click',sendChat);
+  document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+  const STICKERS=['😀','😂','🔥','🎲','💀','👏','😱','🤯','❤️','🏆','🍀','⚡'];
+  const bar=document.getElementById('stickerBar');
+  bar.innerHTML=STICKERS.map(s=>`<button class="sticker-btn" type="button" aria-label="Send ${s}">${s}</button>`).join('');
+  bar.querySelectorAll('.sticker-btn').forEach(b=>b.addEventListener('click',()=>{
+    const s=b.textContent;
+    const sender=G&&G.players[NET.mode==='guest'?NET.myIndex:0];
+    addChatMsg(sender?sender.name:null,s);
+    spawnFloatBubble(s);
+    if(NET.mode==='guest')netSend({a:'chat',text:s});
+    else if(NET.mode==='host')broadcastChat(sender?sender.name:'Host',s);
+  }));
+  document.getElementById('rulesBtnSetup').addEventListener('click',openRules);
+  document.getElementById('rulesBtnGame').addEventListener('click',openRules);
+  document.getElementById('rulesClose').addEventListener('click',closeRules);
+  document.getElementById('rulesModal').addEventListener('click',e=>{if(e.target.id==='rulesModal')closeRules();});
+  document.querySelectorAll('[data-open="deck"]').forEach(b=>b.addEventListener('click',openDeck));
+  document.getElementById('deckClose').addEventListener('click',closeDeck);
+  document.getElementById('deckReset').addEventListener('click',()=>{DECK_SETTINGS=Object.assign({},DEFAULT_DECK);saveDeckSettings();buildDeckList();});
+  document.getElementById('deckModal').addEventListener('click',e=>{if(e.target.id==='deckModal')closeDeck();});
+  document.getElementById('statsBtnSetup').addEventListener('click',openStats);
+  document.getElementById('statsBtnGame').addEventListener('click',openStats);
+  document.getElementById('statsClose').addEventListener('click',closeStats);
+  document.getElementById('statsModal').addEventListener('click',e=>{if(e.target.id==='statsModal')closeStats();});
+  document.getElementById('logToggleBtn').addEventListener('click',()=>{
+    const panel=document.getElementById('logPanel');
+    const btn=document.getElementById('logToggleBtn');
+    panel.hidden=!panel.hidden;
+    btn.setAttribute('aria-expanded',String(!panel.hidden));
+  });
+  document.getElementById('motionBtn').addEventListener('click',()=>{
+    const on=document.documentElement.dataset.motion!=='off';
+    document.documentElement.dataset.motion=on?'off':'on';
+    document.getElementById('motionBtn').textContent='Motion: '+(on?'Off':'On');
+  });
+  document.getElementById('playAgainBtn').addEventListener('click',()=>{
+    document.getElementById('victoryOverlay').hidden=true;
+    if(NET.mode==='local'){
+      document.getElementById('gameScreen').hidden=true;
+      document.getElementById('setupScreen').hidden=false;
+      G=null;
+    }else{
+      // online: host can start a new game from the lobby; guests wait
+      NET.inGame=false;
+      if(NET.mode==='host'){showLobby();renderLobby();}
+      else{document.getElementById('gameScreen').hidden=true;document.getElementById('lobbyScreen').hidden=false;renderLobbyGuest();}
+    }
+  });
+}
+
+/* ================================================================
+   CHAT + FLOATING BUBBLES
+   ================================================================ */
+function addChatMsg(who,text){
+  const list=document.getElementById('chatList');
+  const li=document.createElement('li');
+  if(who)li.innerHTML=`<span class="c-who">${esc(who)}:</span> ${esc(text)}`;
+  else li.textContent=text;
+  list.appendChild(li);
+  while(list.children.length>60)list.removeChild(list.firstChild);
+  list.scrollTop=list.scrollHeight;
+  // also show it in that player's Log column (all players see all chat)
+  if(G&&(G.players||[]).length){
+    const name=(who&&G.players.find(p=>p.name===who))?who:(G.current>=0?G.players[G.current].name:'Host');
+    G.asideLog=G.asideLog||[];
+    G.asideLog.push({name,text,chat:true,round:G.round});
+    if(G.asideLog.length>120)G.asideLog.shift();
+    renderAsideLog();
+  }
+}
+function spawnFloatBubble(emoji){
+  const b=document.createElement('div');
+  b.className='float-bubble';
+  b.textContent=emoji;
+  b.style.left=(12+Math.random()*70)+'vw';
+  b.style.bottom=(18+Math.random()*22)+'vh';
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(),4000);
+}
+function broadcastChat(from,text){
+  NET.conns.forEach(c=>{try{c.send({type:'chat',from,text});}catch(e){}});
+}
+
+/* ================================================================
+   CPU AI (vs CPU mode)
+   ================================================================ */
+function cpuPlayTurn(){
+  // called from beginTurnIdle when the active player is a CPU or a disconnected online player
+  if(!G||G.phase!=='idle')return;
+  const p=G.players[G.current];
+  if(!p||!isAuto(G.current))return;
+  (async()=>{
+    await wait(motionOn()?600:80);
+    if(G.phase!=='idle'||G.players[G.current]!==p)return;
+    await onRoll();
+  })();
+}
+
+/* ================================================================
+   ACTION WRAPPERS (route to network when online as guest)
+   Turn lock: only the active player may act; everyone else spectates.
+   ================================================================ */
+function isMyTurn(){
+  if(!G)return false;
+  return NET.mode==='local'||(NET.mode==='host'?G.current===0:G.current===NET.myIndex);
+}
+function actRoll(){
+  if(NET.mode==='guest'){netSend({a:'roll'});return;}
+  if(!isMyTurn()){toast('⏳ Not your turn — spectating.');return;}
+  if(G&&G.phase==='decide'){G.phase='idle';render();}
+  onRoll();
+}
+function actBank(){
+  if(NET.mode==='guest'){netSend({a:'bank'});return;}
+  if(!isMyTurn()){toast('⏳ Not your turn — spectating.');return;}
+  if(G&&G.phase==='decide')doBank(false);
+}
+
+/* ================================================================
+   ONLINE (PeerJS, host-authoritative) — works on static hosting
+   ================================================================ */
+const NET={
+  mode:'local', // 'local' | 'host' | 'guest'
+  peer:null,conn:null,conns:new Map(),
+  roomCode:'',myIndex:-1,inGame:false,
+  lobby:[],playerConns:new Map(),connToPlayer:new Map(),
+  pendingPrompt:null,disconnectTimers:new Map(),disconnectIntervals:new Map()
+};
+let syncTimer=null;
+function netSend(msg){if(NET.conn){try{NET.conn.send({type:'act',...msg});}catch(e){}}}
+function scheduleSync(){
+  if(NET.mode!=='host'||!NET.inGame)return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(netSync,60);
+}
+function serializeState(){
+  return{
+    players:G.players.map(p=>({name:p.name,avatar:p.avatar,isCpu:p.isCpu,disconnected:p.disconnected,total:p.total,onBoard:p.onBoard,turnPoints:p.turnPoints,usedCards:[...p.usedCards],effects:p.effects,frozen:p.frozen,insuranceUsed:p.insuranceUsed,donWagered:p.donWagered,donActive:p.donActive,firstRollDone:p.firstRollDone,hotStreak:p.hotStreak})),
+    round:G.round,current:G.current,phase:G.phase,
+    dice:G.dice.slice(),inPlay:G.inPlay.slice(),
+    selection:[...G.selection],highlight:[...G.highlight],
+    rollMods:G.rollMods,lastRoll:G.lastRoll,winner:G.winner,
+    logTail:G.log.slice(-50),asideTail:G.asideLog.slice(-60)
+  };
+}
+function netSync(){
+  if(NET.mode!=='host'||!NET.inGame||!G)return;
+  const snap=serializeState();
+  NET.conns.forEach(c=>{try{c.send({type:'state',snap});}catch(e){}});
+}
+function applyState(s){
+  if(!G){
+    G={players:[],round:0,current:-1,phase:'setup',dice:new Array(6).fill(0),inPlay:[0,1,2,3,4,5],selection:new Set(),highlight:new Set(),rollMods:{},lastRoll:null,log:[],winner:-1,animSeq:0,_statsRecorded:false};
+    buildDice();buildPlayerPanels();
+    document.getElementById('logList').innerHTML='';
+  }
+  G.players=s.players.map(p=>Object.assign({},p,{usedCards:new Set(p.usedCards)}));
+  G.round=s.round;G.current=s.current;G.phase=s.phase;
+  G.dice=s.dice.slice();G.inPlay=s.inPlay.slice();
+  G.selection=new Set(s.selection);G.highlight=new Set(s.highlight);
+  G.rollMods=s.rollMods||{};G.lastRoll=s.lastRoll;G.winner=s.winner;
+  if(s.logTail){G.log=s.logTail.slice();const list=document.getElementById('logList');list.innerHTML='';s.logTail.forEach(e=>{const li=document.createElement('li');li.className=e.cls;li.innerHTML=`<span style="color:var(--muted)">[R${e.round}]</span> ${e.html}`;list.appendChild(li);});}
+  G.asideLog=(s.asideTail||[]).slice();renderAsideLog();
+  dieEls.forEach((d,t)=>setFace(d,G.dice[t]));
+  showGame();
+  render();
+  if(G.phase==='gameover')recordResults();
+}
+
+function genCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c='';for(let i=0;i<6;i++)c+=chars[(Math.random()*chars.length)|0];
+  return c;
+}
+function setOnlineStatus(m){document.getElementById('onlineStatus').textContent=m||'';}
+function peerAvailable(){return typeof Peer!=='undefined'&&!window.__peerFailed;}
+
+function showLobby(){
+  document.getElementById('setupScreen').hidden=true;
+  document.getElementById('gameScreen').hidden=true;
+  document.getElementById('lobbyScreen').hidden=false;
+}
+function renderLobby(){
+  document.getElementById('roomCodeDisplay').textContent=NET.roomCode;
+  const isHost=NET.mode==='host';
+  document.getElementById('lobbyStatus').textContent=isHost?'Share this code with friends. Start when ready.':'Waiting for the host to start the game…';
+  const list=document.getElementById('lobbyList');
+  list.innerHTML='';
+  NET.lobby.forEach(p=>{
+    const row=document.createElement('div');
+    row.className='lobby-item';
+    row.innerHTML=`<span>${esc(p.avatar||'')} ${esc(p.name)} ${p.isHost?'<span class="host-tag">HOST</span>':''}</span>`;
+    if(isHost&&!p.isHost){
+      const kb=document.createElement('button');
+      kb.className='kick-btn';kb.type='button';kb.textContent='Kick';
+      kb.onclick=()=>kickPlayer(p.id);
+      row.appendChild(kb);
+    }
+    list.appendChild(row);
+  });
+  document.getElementById('lobbyStartBtn').disabled=!(isHost&&NET.lobby.length>=2);
+}
+function renderLobbyGuest(){
+  document.getElementById('roomCodeDisplay').textContent=NET.roomCode;
+  document.getElementById('lobbyStatus').textContent='Waiting for the host to start the game…';
+  const list=document.getElementById('lobbyList');
+  list.innerHTML='';
+  NET.lobby.forEach(p=>{
+    const row=document.createElement('div');
+    row.className='lobby-item';
+    row.innerHTML=`<span>${esc(p.avatar||'')} ${esc(p.name)} ${p.isHost?'<span class="host-tag">HOST</span>':''}</span>`;
+    list.appendChild(row);
+  });
+  document.getElementById('lobbyStartBtn').disabled=true;
+}
+function broadcastLobby(){
+  if(NET.mode!=='host')return;
+  const msg={type:'lobby',players:NET.lobby.map(p=>({id:p.id,name:p.name,isHost:p.isHost}))};
+  NET.conns.forEach(c=>{try{c.send(msg);}catch(e){}});
+}
+function kickPlayer(id){
+  const conn=NET.conns.get(id);
+  if(conn){try{conn.close();}catch(e){}}
+  NET.conns.delete(id);
+  NET.lobby=NET.lobby.filter(p=>p.id!==id);
+  broadcastLobby();renderLobby();
+}
+function leaveRoom(){
+  if(NET.conn){try{NET.conn.close();}catch(e){}}
+  if(NET.peer){try{NET.peer.destroy();}catch(e){}}
+  NET.mode='local';NET.peer=null;NET.conn=null;NET.conns.clear();NET.lobby=[];NET.inGame=false;NET.myIndex=-1;
+  document.getElementById('lobbyScreen').hidden=true;
+  document.getElementById('gameScreen').hidden=true;
+  document.getElementById('setupScreen').hidden=false;
+  setOnlineStatus('');
+}
+
+function createRoom(){
+  if(!peerAvailable()){setOnlineStatus('⚠️ Online unavailable (PeerJS failed to load — check your connection).');return;}
+  const name=(document.getElementById('localNameOnline').value.trim()||'Host');
+  const code=genCode();
+  NET.mode='host';NET.roomCode=code;NET.lobby=[{id:'host',name,avatar:selectedAvatar,isHost:true}];NET.inGame=false;
+  if(NET.peer){try{NET.peer.destroy();}catch(e){}}
+  NET.peer=new Peer('farkle-'+code);
+  showLobby();renderLobby();
+  setOnlineStatus('Creating room…');
+  NET.peer.on('open',()=>{setOnlineStatus('Room ready! Share code '+code+' with friends.');});
+  NET.peer.on('connection',conn=>{
+    conn.on('open',()=>{NET.conns.set(conn.peer,conn);});
+    conn.on('data',msg=>hostOnData(conn,msg));
+    conn.on('close',()=>{hostOnLeave(conn);});
+    conn.on('error',()=>{});
+  });
+  NET.peer.on('error',err=>{setOnlineStatus('⚠️ Room error: '+(err&&err.type?err.type:'unknown'));});
+}
+
+function hostOnData(conn,msg){
+  if(!msg||!msg.type)return;
+  if(msg.type==='hello'){
+    const ex=NET.lobby.find(p=>p.id===conn.peer);
+    if(!ex)NET.lobby.push({id:conn.peer,name:(msg.name||'Player').slice(0,16),avatar:msg.avatar||AVATARS[1],isHost:false});
+    else{ex.name=(msg.name||ex.name).slice(0,16);ex.avatar=msg.avatar||ex.avatar;}
+    broadcastLobby();renderLobby();
+  }else if(msg.type==='act'){
+    netHandleAct(conn,msg);
+  }
+}
+function hostOnLeave(conn){
+  const id=conn.peer;
+  NET.conns.delete(id);
+  const idx=NET.connToPlayer.get(id);
+  if(idx!==undefined&&NET.inGame&&G&&G.players[idx]){
+    const player=G.players[idx];
+    player.disconnected=true;
+    player.disconnectedUntil=Date.now()+30000;
+    addLog('lg-sys',`⚠️ <b>${esc(player.name)}</b> disconnected. Waiting 30 seconds to reconnect.`);
+    toast(`⚠️ ${player.name} disconnected — 30 seconds to reconnect.`,5000);
+    render();
+    // If it was their move, auto-continue so the host isn't stuck waiting for a click that never comes.
+    if(G.phase==='decide'&&G.current===idx)doBank(false);
+    else if(G.phase==='turnstart'&&G.current===idx){
+      const pb=document.getElementById('drawDeckBtn'); // finish any pending card pick automatically
+      if(pb&&!pb.disabled)pb.click();
+    }
+    else if(G.phase==='idle'&&G.current===idx)beginTurnIdle();
+    clearInterval(NET.disconnectIntervals.get(idx));
+    const interval=setInterval(()=>{
+      if(!G||!player.disconnected){clearInterval(interval);return;}
+      updatePlayerUI(idx);
+      if(Date.now()>=player.disconnectedUntil)clearInterval(interval);
+    },1000);
+    NET.disconnectIntervals.set(idx,interval);
+    clearTimeout(NET.disconnectTimers.get(idx));
+    const timer=setTimeout(()=>{
+      NET.disconnectTimers.delete(idx);
+      if(!G||G.phase==='gameover'||!G.players[idx]||!G.players[idx].disconnected)return;
+      const candidates=G.players.map((p,i)=>({p,i})).filter(x=>x.i!==idx&&!x.p.disconnected);
+      if(candidates.length)gameOverFor(candidates.sort((a,b)=>b.p.total-a.p.total)[0].i);
+    },30000);
+    NET.disconnectTimers.set(idx,timer);
+  }
+  NET.lobby=NET.lobby.filter(p=>p.id!==id);
+  broadcastLobby();renderLobby();
+}
+
+function netHandleAct(conn,msg){
+  if(!G||!NET.inGame)return;
+  const pi=NET.connToPlayer.get(conn.peer);
+  if(pi===undefined)return;
+  if(msg.a==='chat'){
+    // chat is allowed anytime, from any connected player
+    addChatMsg(G.players[pi]?G.players[pi].name:'?',String(msg.text||'').slice(0,120));
+    NET.conns.forEach(c=>{try{c.send({type:'chat',from:G.players[pi]?G.players[pi].name:'?',text:String(msg.text||'').slice(0,120)});}catch(e){}});
+    return;
+  }
+  if(pi!==G.current)return; // only the active player may act
+  switch(msg.a){
+    case 'roll':if(G.phase==='decide'){G.phase='idle';render();}onRoll();break;
+    case 'bank':if(G.phase==='decide')doBank(false);break;
+    case 'prompt':resolveRemotePrompt(msg.idx);break;
+  }
+}
+function resolveRemotePrompt(idx){
+  if(!NET.pendingPrompt)return;
+  const {buttons}=NET.pendingPrompt;NET.pendingPrompt=null;
+  if(buttons[idx])buttons[idx].fn();
+}
+
+function joinRoom(){
+  if(!peerAvailable()){setOnlineStatus('⚠️ Online unavailable (PeerJS failed to load — check your connection).');return;}
+  const name=(document.getElementById('localNameOnline').value.trim()||'Guest');
+  const code=document.getElementById('joinCode').value.trim().toUpperCase();
+  if(!code){setOnlineStatus('Enter a room code to join.');return;}
+  NET.mode='guest';NET.roomCode=code;NET.myIndex=-1;NET.inGame=false;
+  if(NET.peer){try{NET.peer.destroy();}catch(e){}}
+  NET.peer=new Peer();
+  setOnlineStatus('Connecting…');
+  NET.peer.on('open',()=>{
+    NET.conn=NET.peer.connect('farkle-'+code,{reliable:true});
+    NET.conn.on('open',()=>{NET.conn.send({type:'hello',name,avatar:selectedAvatar});setOnlineStatus('Connected! Waiting for the host to start.');showLobby();renderLobbyGuest();});
+    NET.conn.on('data',msg=>guestOnData(msg));
+    NET.conn.on('close',()=>{setOnlineStatus('Disconnected from room.');});
+  });
+  NET.peer.on('error',err=>{setOnlineStatus('⚠️ '+(err&&err.type==='peer-unavailable'?'Room not found — check the code.':(err&&err.type?err.type:'Connection error')));});
+}
+
+function guestOnData(msg){
+  if(!msg||!msg.type)return;
+  switch(msg.type){
+    case 'lobby':
+      NET.lobby=msg.players;renderLobbyGuest();break;
+    case 'start':
+      NET.myIndex=msg.myIndex;NET.inGame=true;showGame();break;
+    case 'state':
+      applyState(msg.snap);break;
+    case 'prompt':
+      showRemotePrompt(msg.title,msg.html,msg.labels);break;
+    case 'chat':
+      addChatMsg(msg.from,msg.text);spawnFloatBubble(msg.text.length<=4?msg.text:'💬');break;
+    case 'cardDraw':
+      if(G&&G.players[msg.pi])showCardReveal(msg.pi,msg.cardId,msg.name);break;
+  }
+}
+function showRemotePrompt(title,html,labels){
+  const panel=document.getElementById('promptPanel');
+  panel.innerHTML=`<h3>${title}</h3><div style="font-size:14px;color:var(--muted);margin-bottom:10px">${html}</div><div class="p-btns"></div>`;
+  const wrap=panel.querySelector('.p-btns');
+  labels.forEach((lb,i)=>{
+    const b=document.createElement('button');
+    b.className='btn';b.type='button';b.textContent=lb;
+    b.onclick=()=>{netSend({a:'prompt',idx:i});};
+    wrap.appendChild(b);
+  });
+  panel.hidden=false;
+}
+
+function hostStartGame(){
+  if(NET.mode!=='host'||NET.lobby.length<2)return;
+  const specs=NET.lobby.map(p=>({name:p.name,avatar:p.avatar||AVATARS[0],isCpu:false}));
+  NET.inGame=true;
+  NET.playerConns=new Map();NET.connToPlayer=new Map();
+  NET.lobby.forEach((p,i)=>{
+    if(!p.isHost){
+      const c=NET.conns.get(p.id);
+      if(c){NET.playerConns.set(i,c);NET.connToPlayer.set(c.peer,i);try{c.send({type:'start',myIndex:i});}catch(e){}}
+    }
+  });
+  showGame();
+  startGame(specs);
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+buildAvatarPicker();
+applyTheme(loadTheme());
+bindControls();
+buildRulesCardList();
+document.getElementById('motionBtn').textContent='Motion: '+(motionOn()?'On':'Off');
+// setup wiring — name input + Play live inside the vs CPU card
+document.getElementById('cpuPlayBtn').addEventListener('click',()=>{
+  const name=document.querySelector('.mode-card[data-mode="cpu"] .mp-name').value.trim()||'Player 1';
+  NET.mode='local';
+  startGame([{name,avatar:selectedAvatar},{name:'CPU',avatar:AVATARS[1],isCpu:true}]);
+});
+document.getElementById('createRoomBtn').addEventListener('click',createRoom);
+document.getElementById('joinRoomBtn').addEventListener('click',joinRoom);
+document.getElementById('lobbyStartBtn').addEventListener('click',hostStartGame);
+document.getElementById('lobbyLeaveBtn').addEventListener('click',leaveRoom);
+
+/* Debug/test handle (used for automated verification) */
+window.__farkle={
+  scoreRoll,allValidSelections,scoringUnion,hasTwoTriplets,isStraight,
+  get G(){return G;},
+  startGame,
+  forceNextRoll(vals){if(G)G._forcedRoll=vals;},
+  forceDraw(pi,cardId){PENDING_FORCED_DRAW[pi]=cardId;if(G)G._forcedDraw[pi]=cardId;},
+  roll:()=>onRoll(),
+  select:i=>onDieClick(i),
+  autoBest:()=>autoSelectBest(),
+  setAside:()=>onSetAside(),
+  bank:()=>{if(G&&G.phase==='decide')doBank(false);},
+  reroll:()=>{if(G&&G.phase==='decide'){G.phase='idle';render();onRoll();}}
+};
+</script>
+</body>
+</html>
