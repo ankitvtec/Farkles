@@ -75,6 +75,10 @@ button{font-family:inherit}
 .round-info b{color:var(--gold);font-size:16px}
 .top-actions{display:flex;gap:6px;flex-wrap:wrap}
 .mini-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.mini-btn.exit-btn{border-color:var(--bad);color:var(--bad)}
+.mini-btn.exit-btn:hover{background:rgba(229,72,77,.12)}
+.code-badge{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--panel2);border:1px dashed var(--gold);color:var(--muted);font-size:12px;letter-spacing:.5px}
+.code-badge b{color:var(--gold);letter-spacing:2px}
 
 /* ============ players ============ */
 #players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
@@ -196,6 +200,7 @@ button{font-family:inherit}
 .inline-deck .deck-stack{width:clamp(110px,24vw,150px);height:clamp(150px,34vw,210px);margin:0;border-radius:14px;font-size:46px;box-shadow:7px 7px 0 rgba(232,182,76,.18),0 12px 22px rgba(0,0,0,.3)}
 .inline-deck .deck-stack b{font-size:13px}
 .inline-deck .deck-actions{display:flex;align-items:center;gap:8px}
+#controls #deckActions{display:inline-flex;align-items:center;gap:18px}
 #controls #deckActions .btn{
 padding:13px 16px;font-size:15px;border-radius:12px}
 
@@ -297,6 +302,7 @@ padding:13px 16px;font-size:15px;border-radius:12px}
 .standings{text-align:left;margin:0 auto 18px;max-width:320px;display:flex;flex-direction:column;gap:6px}
 .standing{display:flex;justify-content:space-between;background:var(--panel2);border-radius:10px;padding:9px 14px;font-weight:700}
 .standing.first{border:1px solid var(--gold);color:var(--gold)}
+.v-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .confetti{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards;z-index:1}
 @keyframes fall{to{transform:translateY(108vh) rotate(760deg)}}
 
@@ -410,13 +416,14 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
   <!-- ================= GAME ================= -->
   <section id="gameScreen" class="screen" hidden>
     <header class="topbar">
-      <div class="round-info">Round <b id="roundNum">1</b> · Target <b>10,000</b></div>
+      <div class="round-info">Round <b id="roundNum">1</b> · Target <b>10,000</b> <span id="roomCodeBadge" class="code-badge" hidden>Code <b id="roomCodeGame">—</b></span></div>
       <div class="top-actions">
         <span id="themePicker" class="top-actions" style="display:flex;gap:5px;align-items:center" title="Theme"></span>
         <button id="motionBtn" class="mini-btn" type="button" title="Toggle animations">Motion: On</button>
         <button id="logToggleBtn" class="mini-btn" type="button" aria-expanded="false">Log</button>
         <button id="statsBtnGame" class="mini-btn" type="button">📊</button>
         <button id="rulesBtnGame" class="mini-btn" type="button">Rules</button>
+        <button id="exitBtn" class="mini-btn exit-btn" type="button" title="Exit game">🚪 Exit</button>
       </div>
     </header>
 
@@ -542,7 +549,10 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
     <div class="v-title" id="vTitle">🏆 Winner!</div>
     <p class="v-sub" id="vSub"></p>
     <div class="standings" id="vStandings"></div>
-    <button id="playAgainBtn" class="btn primary" type="button">Play Again</button>
+    <div class="v-btns">
+      <button id="playAgainBtn" class="btn primary" type="button">🔁 Rematch</button>
+      <button id="vHomeBtn" class="btn" type="button">🏠 Home</button>
+    </div>
   </div>
 </div>
 
@@ -997,6 +1007,8 @@ function updatePlayerUI(i){
   if(!el)return;
   el.classList.toggle('active',i===G.current&&!p.disconnected);
   el.classList.toggle('on-board',p.onBoard);
+  const totalEl=document.getElementById('total'+i);
+  if(totalEl&&+(totalEl.dataset.val||0)!==p.total)tweenNumber(totalEl,p.total);
   const av=document.getElementById('avatar'+i);
   if(av)av.textContent=p.avatar||'🦊';
   const badges=document.getElementById('badges'+i);
@@ -1032,6 +1044,8 @@ function render(){
     if(el)el.textContent=fmt(q.turnPoints);
   });
   updateAllPlayers();
+  updateRoomCodeBadge();
+  renderDeckArea();
   // dice states
   dieEls.forEach((d,t)=>{
     d.classList.toggle('scorable',G.highlight.has(t)&&G.inPlay.includes(t));
@@ -1057,6 +1071,7 @@ function render(){
       if(myTurn)rollBtn.disabled=false;
       msg.textContent=!myTurn?`${p.name} is rolling…`:(p.frozen?'❄️ Frozen! You must bank right after this first roll.':'Roll the dice — scoring dice are picked and set aside automatically.');
       break;
+    case'turnstart':msg.textContent=!p?'Drawing cards…':(myTurn?'Draw your card to start the turn…':`${p.name} is drawing a card…`);break;
     case'rolling':msg.textContent='Rolling…';break;
     case'choose':msg.textContent='Picking the best scoring dice…';break;
     case'decide':
@@ -1116,7 +1131,7 @@ async function drawCard(pi){
     id=forced;
     if(G._forcedDraw)delete G._forcedDraw[pi];
     delete PENDING_FORCED_DRAW[pi];
-  }else if(isAuto(pi)||(NET.mode==='host'&&pi!==0)){
+  }else if(isAuto(pi)){
     if(G.deck.length===0){G.deck=shuffleArr(buildDeck());addLog('lg-sys','🔀 Deck ran out — reshuffled.');}
     id=G.deck.pop();
   }else{
@@ -1147,21 +1162,49 @@ async function drawCard(pi){
 function renderDeckArea(){
   const area=document.getElementById('inlineDeck');
   if(!area||!G)return;
-  const canPick=G.current>=0&&G.phase==='turnstart'&&G.players[G.current]&&!isAuto(G.current);
+  const myTurnNow=NET.mode==='local'||(NET.mode==='host'?G.current===0:G.current===NET.myIndex);
+  const canPick=G.current>=0&&G.phase==='turnstart'&&G.players[G.current]&&!isAuto(G.current)&&myTurnNow;
   let cardHTML='';
   if(G.drawnCard&&CARDS[G.drawnCard]){
     const c=CARDS[G.drawnCard];
     cardHTML=`<div class="inline-drawn-card" aria-label="Drawn card: ${esc(c.name)}"><span class="id-logo">${c.icon}</span><span class="id-art">${CARD_ART[G.drawnCard]||c.icon}</span><span class="id-name">${esc(c.name)}</span><span class="id-info" tabindex="0" aria-label="About: ${esc(c.desc)}"><span class="card-tip scoped"><b>${esc(c.name)}</b> · <small style="opacity:.75">${esc(c.scope)}</small><br>${esc(c.desc)}</span></span></div>`;
   }
-  area.innerHTML=`<div class="deck-stack" aria-label="Face-down reward card deck"><span>🎴</span><b>${G.deck.length}</b></div>${cardHTML}`;
+  area.innerHTML=`<div class="deck-stack" aria-label="Face-down reward card deck"><span>🎴</span><b>${(G.deck||[]).length}</b></div>${cardHTML}`;
   const acts=document.getElementById('deckActions');
-  if(acts)acts.innerHTML=canPick?`<button id="reshuffleDeckBtn" class="btn" type="button" ${G.drawnCard?'disabled':''}>🔀 Reshuffle</button><button id="drawDeckBtn" class="btn primary" type="button" ${G.drawnCard?'disabled':''}>🎴 Pick card</button>`:'';
+  const canReshuffle=canPick&&NET.mode!=='guest';
+  if(acts)acts.innerHTML=canPick?`<button id="reshuffleDeckBtn" class="btn" type="button" ${G.drawnCard||!canReshuffle?'disabled':''}>🔀 Reshuffle</button><button id="drawDeckBtn" class="btn primary" type="button" ${G.drawnCard?'disabled':''}>🎴 Pick card</button>`:'';
   const reshuffle=document.getElementById('reshuffleDeckBtn');
-  if(reshuffle)reshuffle.onclick=()=>{G.deck=shuffleArr(G.deck.length?G.deck:buildDeck());addLog('lg-sys','🔀 Deck reshuffled.');renderDeckArea();};
+  if(reshuffle&&canReshuffle)reshuffle.onclick=()=>{G.deck=shuffleArr(G.deck.length?G.deck:buildDeck());addLog('lg-sys','🔀 Deck reshuffled.');renderDeckArea();};
+  const drawBtn=document.getElementById('drawDeckBtn');
+  if(drawBtn&&NET.mode==='guest'){
+    drawBtn.onclick=()=>{if(!drawBtn.disabled){drawBtn.disabled=true;netSend({a:'drawCard'});}};
+  }
+}
+function updateRoomCodeBadge(){
+  const badge=document.getElementById('roomCodeBadge');
+  if(!badge)return;
+  const online=(NET.mode==='host'||NET.mode==='guest')&&NET.roomCode;
+  badge.hidden=!online;
+  if(online){
+    const codeEl=document.getElementById('roomCodeGame');
+    if(codeEl)codeEl.textContent=NET.roomCode;
+  }
 }
 
 function chooseDrawCard(pi){
   return new Promise(resolve=>{
+    // Route to a remote guest when hosting online — wait for their 'drawCard' action instead of a local click.
+    if(NET.mode==='host'&&pi!==0){
+      const conn=NET.playerConns.get(pi);
+      if(conn){
+        NET.pendingDraw={pi,resolve:()=>{
+          if(G.deck.length===0){G.deck=shuffleArr(buildDeck());addLog('lg-sys','🔀 Deck ran out — reshuffled.');}
+          resolve(G.deck.pop());
+        }};
+        renderDeckArea();
+        return;
+      }
+    }
     let done=false;
     const draw=()=>{if(done)return;done=true;if(G.deck.length===0)G.deck=shuffleArr(buildDeck());resolve(G.deck.pop());};
     renderDeckArea();
@@ -1654,9 +1697,7 @@ function gameOverFor(forcedWinner){
 
 function gameOver(){gameOverFor(undefined);}
 
-function finishGame(winner){
-  G.phase='gameover';render();
-  G.winner=winner;
+function showVictoryOverlay(winner){
   const ov=document.getElementById('victoryOverlay');
   document.getElementById('vTitle').textContent=`🏆 ${esc(G.players[winner].name)} wins!`;
   document.getElementById('vSub').textContent=`Reached ${fmt(G.players[winner].total)} points after ${G.round} round${G.round>1?'s':''}.`;
@@ -1665,12 +1706,18 @@ function finishGame(winner){
   [...G.players].sort((a,b)=>b.total-a.total).forEach((p,i)=>{
     const el=document.createElement('div');
     el.className='standing'+(i===0?' first':'');
-    const title=i===0?`👑 ${esc(G.players[winner].name)===esc(p.name)?'Champion':p.name}`:`${LOSE_TITLES[i-1%LOSE_TITLES.length]}`;
+    const title=i===0?`👑 ${esc(G.players[winner].name)===esc(p.name)?'Champion':p.name}`:`${LOSE_TITLES[(i-1)%LOSE_TITLES.length]}`;
     el.innerHTML=`<span>${i+1}. ${title}</span><span>${fmt(p.total)}</span>`;
     stand.appendChild(el);
   });
   ov.hidden=false;
   spawnConfetti(ov.querySelector('.modal-card'));
+}
+function finishGame(winner){
+  G.phase='gameover';render();
+  G.winner=winner;
+  G._victoryShown=true;
+  showVictoryOverlay(winner);
   addLog('lg-hot',`🏆 <b>${esc(G.players[winner].name)}</b> wins the game with ${fmt(G.players[winner].total)}!`);
   recordResults();
 }
@@ -1820,6 +1867,11 @@ function bindControls(){
       else{document.getElementById('gameScreen').hidden=true;document.getElementById('lobbyScreen').hidden=false;renderLobbyGuest();}
     }
   });
+  document.getElementById('vHomeBtn').addEventListener('click',()=>{
+    fullyLeaveOnline();
+    returnToSetup();
+  });
+  document.getElementById('exitBtn').addEventListener('click',exitGame);
 }
 
 /* ================================================================
@@ -1898,7 +1950,7 @@ const NET={
   peer:null,conn:null,conns:new Map(),
   roomCode:'',myIndex:-1,inGame:false,
   lobby:[],playerConns:new Map(),connToPlayer:new Map(),
-  pendingPrompt:null,disconnectTimers:new Map(),disconnectIntervals:new Map()
+  pendingPrompt:null,pendingDraw:null,disconnectTimers:new Map(),disconnectIntervals:new Map()
 };
 let syncTimer=null;
 function netSend(msg){if(NET.conn){try{NET.conn.send({type:'act',...msg});}catch(e){}}}
@@ -1914,6 +1966,7 @@ function serializeState(){
     dice:G.dice.slice(),inPlay:G.inPlay.slice(),
     selection:[...G.selection],highlight:[...G.highlight],
     rollMods:G.rollMods,lastRoll:G.lastRoll,winner:G.winner,
+    drawnCard:G.drawnCard,deckLen:G.deck.length,
     logTail:G.log.slice(-50),asideTail:G.asideLog.slice(-60)
   };
 }
@@ -1924,7 +1977,7 @@ function netSync(){
 }
 function applyState(s){
   if(!G){
-    G={players:[],round:0,current:-1,phase:'setup',dice:new Array(6).fill(0),inPlay:[0,1,2,3,4,5],selection:new Set(),highlight:new Set(),rollMods:{},lastRoll:null,log:[],winner:-1,animSeq:0,_statsRecorded:false};
+    G={players:[],round:0,current:-1,phase:'setup',dice:new Array(6).fill(0),inPlay:[0,1,2,3,4,5],selection:new Set(),highlight:new Set(),rollMods:{},lastRoll:null,log:[],asideLog:[],winner:-1,animSeq:0,_statsRecorded:false,_victoryShown:false,deck:[],drawnCard:null};
     buildDice();buildPlayerPanels();
     document.getElementById('logList').innerHTML='';
   }
@@ -1933,12 +1986,17 @@ function applyState(s){
   G.dice=s.dice.slice();G.inPlay=s.inPlay.slice();
   G.selection=new Set(s.selection);G.highlight=new Set(s.highlight);
   G.rollMods=s.rollMods||{};G.lastRoll=s.lastRoll;G.winner=s.winner;
+  G.drawnCard=s.drawnCard;G.deck=new Array(s.deckLen||0).fill(0);
   if(s.logTail){G.log=s.logTail.slice();const list=document.getElementById('logList');list.innerHTML='';s.logTail.forEach(e=>{const li=document.createElement('li');li.className=e.cls;li.innerHTML=`<span style="color:var(--muted)">[R${e.round}]</span> ${e.html}`;list.appendChild(li);});}
   G.asideLog=(s.asideTail||[]).slice();renderAsideLog();
   dieEls.forEach((d,t)=>setFace(d,G.dice[t]));
   showGame();
   render();
-  if(G.phase==='gameover')recordResults();
+  if(G.phase==='gameover'&&!G._victoryShown){
+    G._victoryShown=true;
+    recordResults();
+    if(G.winner>=0)showVictoryOverlay(G.winner);
+  }
 }
 
 function genCode(){
@@ -1999,14 +2057,49 @@ function kickPlayer(id){
   NET.lobby=NET.lobby.filter(p=>p.id!==id);
   broadcastLobby();renderLobby();
 }
-function leaveRoom(){
+function fullyLeaveOnline(){
   if(NET.conn){try{NET.conn.close();}catch(e){}}
   if(NET.peer){try{NET.peer.destroy();}catch(e){}}
-  NET.mode='local';NET.peer=null;NET.conn=null;NET.conns.clear();NET.lobby=[];NET.inGame=false;NET.myIndex=-1;
+  NET.mode='local';NET.peer=null;NET.conn=null;NET.conns.clear();NET.lobby=[];NET.inGame=false;NET.myIndex=-1;NET.pendingDraw=null;NET.pendingPrompt=null;
+}
+function returnToSetup(){
+  G=null;
+  document.getElementById('victoryOverlay').hidden=true;
+  document.getElementById('lobbyScreen').hidden=true;
+  document.getElementById('gameScreen').hidden=true;
+  document.getElementById('setupScreen').hidden=false;
+}
+function leaveRoom(){
+  fullyLeaveOnline();
   document.getElementById('lobbyScreen').hidden=true;
   document.getElementById('gameScreen').hidden=true;
   document.getElementById('setupScreen').hidden=false;
   setOnlineStatus('');
+}
+/* Exit button during an active game: local play just abandons the game; online play forfeits — the other player(s) win automatically. */
+function exitGame(){
+  if(!G)return;
+  if(G.phase==='gameover'){returnToSetup();return;}
+  const online=NET.mode==='host'||NET.mode==='guest';
+  const ok=confirm(online?'Exit the game? The other player will win by forfeit.':'Exit to the main menu? Current progress will be lost.');
+  if(!ok)return;
+  if(NET.mode==='guest'){
+    netSend({a:'exit'});
+    returnToSetup();
+    setTimeout(fullyLeaveOnline,200); // give the reliable channel a moment to flush before tearing down
+  }else if(NET.mode==='host'){
+    const candidates=G.players.map((p,i)=>({p,i})).filter(x=>x.i!==0&&!x.p.disconnected);
+    if(candidates.length){
+      const winnerIdx=candidates.sort((a,b)=>b.p.total-a.p.total)[0].i;
+      NET.conns.forEach(c=>{try{c.send({type:'hostExit',winnerIdx});}catch(e){}});
+    }else{
+      NET.conns.forEach(c=>{try{c.send({type:'hostExit'});}catch(e){}});
+    }
+    returnToSetup();
+    setTimeout(fullyLeaveOnline,200);
+  }else{
+    returnToSetup();
+  }
 }
 
 function createRoom(){
@@ -2031,6 +2124,28 @@ function createRoom(){
 function hostOnData(conn,msg){
   if(!msg||!msg.type)return;
   if(msg.type==='hello'){
+    // Mid-game (re)connect: match a disconnected seat by name so a player who exited by mistake can rejoin with the same room code.
+    if(NET.inGame&&G&&G.phase!=='gameover'){
+      const nm=(msg.name||'Player').slice(0,16).trim().toLowerCase();
+      let idx=-1;
+      G.players.forEach((p,i)=>{if(idx<0&&p.disconnected&&p.name.trim().toLowerCase()===nm)idx=i;});
+      if(idx>=0){
+        NET.conns.set(conn.peer,conn);
+        NET.playerConns.set(idx,conn);NET.connToPlayer.set(conn.peer,idx);
+        const p=G.players[idx];
+        p.disconnected=false;p.disconnectedUntil=null;
+        clearTimeout(NET.disconnectTimers.get(idx));NET.disconnectTimers.delete(idx);
+        clearInterval(NET.disconnectIntervals.get(idx));NET.disconnectIntervals.delete(idx);
+        updatePlayerUI(idx);
+        addLog('lg-sys',`✅ <b>${esc(p.name)}</b> reconnected.`);
+        toast(`✅ ${p.name} reconnected!`,3000);
+        try{conn.send({type:'start',myIndex:idx});}catch(e){}
+        netSync();
+        return;
+      }
+      try{conn.send({type:'rejoinFail'});}catch(e){}
+      return;
+    }
     const ex=NET.lobby.find(p=>p.id===conn.peer);
     if(!ex)NET.lobby.push({id:conn.peer,name:(msg.name||'Player').slice(0,16),avatar:msg.avatar||AVATARS[1],isHost:false});
     else{ex.name=(msg.name||ex.name).slice(0,16);ex.avatar=msg.avatar||ex.avatar;}
@@ -2043,7 +2158,7 @@ function hostOnLeave(conn){
   const id=conn.peer;
   NET.conns.delete(id);
   const idx=NET.connToPlayer.get(id);
-  if(idx!==undefined&&NET.inGame&&G&&G.players[idx]){
+  if(idx!==undefined&&NET.inGame&&G&&G.players[idx]&&G.phase!=='gameover'){
     const player=G.players[idx];
     player.disconnected=true;
     player.disconnectedUntil=Date.now()+30000;
@@ -2087,12 +2202,29 @@ function netHandleAct(conn,msg){
     NET.conns.forEach(c=>{try{c.send({type:'chat',from:G.players[pi]?G.players[pi].name:'?',text:String(msg.text||'').slice(0,120)});}catch(e){}});
     return;
   }
+  if(msg.a==='exit'){handlePlayerExit(pi);return;}
   if(pi!==G.current)return; // only the active player may act
   switch(msg.a){
     case 'roll':if(G.phase==='decide'){G.phase='idle';render();}onRoll();break;
     case 'bank':if(G.phase==='decide')doBank(false);break;
     case 'prompt':resolveRemotePrompt(msg.idx);break;
+    case 'drawCard':
+      if(G.phase==='turnstart'&&NET.pendingDraw&&NET.pendingDraw.pi===pi){
+        const resolve=NET.pendingDraw.resolve;NET.pendingDraw=null;resolve();
+      }
+      break;
   }
+}
+/* An intentional Exit (not a dropped connection) ends the game immediately in favor of whoever's left. */
+function handlePlayerExit(idx){
+  if(!G||G.phase==='gameover'||!G.players[idx])return;
+  const p=G.players[idx];
+  addLog('lg-sys',`🚪 <b>${esc(p.name)}</b> exited the game.`);
+  toast(`🚪 ${p.name} exited the game.`,4000);
+  clearTimeout(NET.disconnectTimers.get(idx));NET.disconnectTimers.delete(idx);
+  clearInterval(NET.disconnectIntervals.get(idx));NET.disconnectIntervals.delete(idx);
+  const candidates=G.players.map((q,i)=>({q,i})).filter(x=>x.i!==idx&&!x.q.disconnected);
+  if(candidates.length)gameOverFor(candidates.sort((a,b)=>b.q.total-a.q.total)[0].i);
 }
 function resolveRemotePrompt(idx){
   if(!NET.pendingPrompt)return;
@@ -2133,6 +2265,22 @@ function guestOnData(msg){
       addChatMsg(msg.from,msg.text);spawnFloatBubble(msg.text.length<=4?msg.text:'💬');break;
     case 'cardDraw':
       if(G&&G.players[msg.pi])showCardReveal(msg.pi,msg.cardId,msg.name);break;
+    case 'rejoinFail':
+      setOnlineStatus('⚠️ Could not rejoin — no matching seat found for that name. Use the exact name you played with.');
+      document.getElementById('lobbyScreen').hidden=true;
+      document.getElementById('gameScreen').hidden=true;
+      document.getElementById('setupScreen').hidden=false;
+      break;
+    case 'hostExit':
+      if(msg.winnerIdx!==undefined&&G&&G.players[msg.winnerIdx]){
+        G.winner=msg.winnerIdx;G.phase='gameover';
+        if(!G._victoryShown){G._victoryShown=true;showVictoryOverlay(msg.winnerIdx);recordResults();}
+        toast(msg.winnerIdx===NET.myIndex?'🏆 The host left — you win by forfeit!':'🚪 The host left the game.',4200);
+      }else{
+        toast('🚪 The host left the game.',4200);
+      }
+      setTimeout(()=>{fullyLeaveOnline();},4300);
+      break;
   }
 }
 function showRemotePrompt(title,html,labels){
@@ -2142,7 +2290,11 @@ function showRemotePrompt(title,html,labels){
   labels.forEach((lb,i)=>{
     const b=document.createElement('button');
     b.className='btn';b.type='button';b.textContent=lb;
-    b.onclick=()=>{netSend({a:'prompt',idx:i});};
+    b.onclick=()=>{
+      wrap.querySelectorAll('button').forEach(x=>x.disabled=true);
+      netSend({a:'prompt',idx:i});
+      hidePrompt();
+    };
     wrap.appendChild(b);
   });
   panel.hidden=false;
