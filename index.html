@@ -28,9 +28,23 @@ body{
   display:flex;justify-content:center;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
-#app{width:min(96vw,720px);padding:clamp(10px,2.5vh,24px) 0 60px;transition:width .15s}
+#app{width:min(96vw,720px);padding:clamp(10px,2.5vh,24px) 0 60px;transition:width .15s;position:relative}
 #app.wide{width:min(97vw,860px)}
 h1,h2,h3{margin:0;font-weight:800}
+
+/* ============ persistent menu (home screen + in-game, same button) ============ */
+.menu-wrap{position:absolute;top:6px;right:6px;z-index:55}
+.menu-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.menu-panel{position:absolute;top:44px;right:0;min-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:6px;animation:screenIn .18s ease;z-index:56}
+.menu-panel[hidden]{display:none}
+.menu-section{padding:2px 4px 6px}
+.menu-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+.menu-theme-row{display:flex;gap:6px;flex-wrap:wrap}
+.menu-item{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer}
+.menu-item:hover{border-color:var(--gold)}
+.menu-item[hidden]{display:none}
+#setupScreen h1{padding-right:44px}
+.topbar{padding-right:44px}
 button{font-family:inherit}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .08s,box-shadow .15s,background .15s,opacity .15s}
 .btn:hover:not(:disabled){box-shadow:var(--shadow)}
@@ -129,7 +143,7 @@ button{font-family:inherit}
 .pips{width:78%;height:78%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
 .pip{border-radius:50%;background:transparent}
 .pip.on{background:radial-gradient(circle at 35% 30%,#4a5262,var(--pip) 70%);box-shadow:inset 0 1px 2px rgba(255,255,255,.25)}
-.die.empty .die-inner{background:linear-gradient(145deg,#232d44,#1a2336);box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+.die.empty .die-inner{background:var(--panel2);box-shadow:inset 0 2px 6px rgba(0,0,0,.18);border:1px dashed var(--line)}
 .die.tumbling .die-inner{animation:tumble .5s linear infinite}
 @keyframes tumble{
   0%{transform:rotate3d(1,.4,.2,0deg) translateY(0)}
@@ -381,10 +395,28 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
 <body>
 <div id="app">
 
+  <!-- ================= MENU (persistent — same on home screen and in-game) ================= -->
+  <div id="menuWrap" class="menu-wrap">
+    <button id="menuBtn" class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Menu">☰</button>
+    <div id="menuPanel" class="menu-panel" hidden>
+      <div class="menu-section">
+        <span class="menu-label">Theme</span>
+        <span id="themePicker" class="menu-theme-row"></span>
+      </div>
+      <button id="motionBtn" class="menu-item" type="button">Motion: On</button>
+      <button id="logToggleBtn" class="menu-item" type="button" aria-expanded="false" hidden>Log</button>
+      <button id="statsBtnMenu" class="menu-item" type="button">📊 Stats</button>
+      <button id="rulesBtnMenu" class="menu-item" type="button">📜 Rules &amp; Scoring</button>
+    </div>
+  </div>
+
   <!-- ================= SETUP ================= -->
   <section id="setupScreen" class="screen">
     <h1>Farkle: <em>Caponie Rules</em></h1>
     <p class="tagline">Draw a card. Roll. Score. Don't Farkle. First to the target wins — instantly.</p>
+
+    <p class="avatar-label">Pick your avatar</p>
+    <div id="avatarRow" class="avatar-row"></div>
 
     <div class="mode-cards" role="group" aria-label="Game mode">
       <div class="mode-card" data-mode="cpu">
@@ -409,19 +441,6 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
         <p id="onlineStatus" class="tagline" style="margin:8px 0 0"></p>
       </div>
     </div>
-
-    <div class="target-row" role="group" aria-label="Win target">
-      <span>🎯 Win target</span>
-      <div id="targetPresets" class="target-presets"></div>
-      <input id="targetCustom" type="number" min="1000" max="100000" step="500" class="target-input" aria-label="Custom win target">
-    </div>
-
-    <p class="avatar-label">Pick your avatar</p>
-    <div id="avatarRow" class="avatar-row"></div>
-    <div class="setup-btns">
-      <button id="statsBtnSetup" class="btn" type="button">📊 Stats</button>
-      <button id="rulesBtnSetup" class="btn" type="button">Rules &amp; Scoring</button>
-    </div>
   </section>
 
   <!-- ================= LOBBY ================= -->
@@ -440,11 +459,6 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
     <header class="topbar">
       <div class="round-info">Round <b id="roundNum">1</b> · Target <b id="targetDisplay">10,000</b> <span id="roomCodeBadge" class="code-badge" hidden>Code <b id="roomCodeGame">—</b></span></div>
       <div class="top-actions">
-        <span id="themePicker" class="top-actions" style="display:flex;gap:5px;align-items:center" title="Theme"></span>
-        <button id="motionBtn" class="mini-btn" type="button" title="Toggle animations">Motion: On</button>
-        <button id="logToggleBtn" class="mini-btn" type="button" aria-expanded="false">Log</button>
-        <button id="statsBtnGame" class="mini-btn" type="button">📊</button>
-        <button id="rulesBtnGame" class="mini-btn" type="button">Rules</button>
         <button id="exitBtn" class="mini-btn exit-btn" type="button" title="Exit game">🚪 Exit</button>
       </div>
     </header>
@@ -456,7 +470,7 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
       <div id="chatPanel">
         <ul id="chatList"></ul>
         <div class="chat-input-row">
-          <input id="chatInput" type="text" maxlength="120" placeholder="Say something… (emoji float on both screens)" aria-label="Chat message">
+          <input id="chatInput" type="text" maxlength="120" placeholder="Say something…" aria-label="Chat message">
           <button id="chatSendBtn" class="btn primary" type="button">Send</button>
         </div>
       </div>
@@ -543,6 +557,11 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
 <div id="deckModal" class="overlay" hidden>
   <div class="modal-card">
     <h2>🎴 Deck Settings</h2>
+    <div class="target-row" role="group" aria-label="Win target">
+      <span>🎯 Win target</span>
+      <div id="targetPresets" class="target-presets"></div>
+      <input id="targetCustom" type="number" min="1000" max="100000" step="500" class="target-input" aria-label="Custom win target">
+    </div>
     <p style="color:var(--muted);font-size:14px;margin-top:-6px">Set how many copies of each card go into the deck. The deck is shuffled at the start of every game and reshuffled if it runs out.</p>
     <div id="deckList" class="deck-list"></div>
     <div class="deck-foot">
@@ -760,6 +779,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=n=>Number(n).toLocaleString('en-US');
 
 function newGame(playerSpecs){
+  _deckAreaKey=null;
   G={
     players:playerSpecs.map((sp,i)=>{
       const name=typeof sp==='string'?sp:sp.name;
@@ -1159,6 +1179,7 @@ function showGame(){
   document.getElementById('gameScreen').hidden=false;
   // The wider 2-column layout only earns its keep when the side panel (chat) actually has content — i.e. online play.
   document.getElementById('app').classList.toggle('wide',NET.mode!=='local');
+  document.getElementById('logToggleBtn').hidden=false;
 }
 
 function startGame(playerSpecs){
@@ -1220,11 +1241,18 @@ async function drawCard(pi){
   }
 }
 
-function renderDeckArea(){
+let _deckAreaKey=null;
+function renderDeckArea(force){
   const area=document.getElementById('inlineDeck');
   if(!area||!G)return;
   const myTurnNow=NET.mode==='local'||(NET.mode==='host'?G.current===0:G.current===NET.myIndex);
   const canPick=G.current>=0&&G.phase==='turnstart'&&G.players[G.current]&&!isAuto(G.current)&&myTurnNow;
+  const canReshuffle=canPick&&NET.mode!=='guest';
+  // Skip rebuilding when nothing actually changed — innerHTML replacement re-triggers the
+  // card's entrance animation every time, which is what made the drawn card look like it flickers.
+  const key=[G.drawnCard,(G.deck||[]).length,canPick,canReshuffle].join('|');
+  if(!force&&key===_deckAreaKey)return;
+  _deckAreaKey=key;
   let cardHTML='';
   if(G.drawnCard&&CARDS[G.drawnCard]){
     const c=CARDS[G.drawnCard];
@@ -1232,10 +1260,9 @@ function renderDeckArea(){
   }
   area.innerHTML=`<div class="deck-stack" aria-label="Face-down reward card deck"><span>🎴</span><b>${(G.deck||[]).length}</b></div>${cardHTML}`;
   const acts=document.getElementById('deckActions');
-  const canReshuffle=canPick&&NET.mode!=='guest';
-  if(acts)acts.innerHTML=canPick?`<button id="reshuffleDeckBtn" class="btn" type="button" ${G.drawnCard||!canReshuffle?'disabled':''}>🔀 Reshuffle</button><button id="drawDeckBtn" class="btn primary" type="button" ${G.drawnCard?'disabled':''}>🎴 Pick card</button>`:'';
+  if(acts)acts.innerHTML=canPick?`<button id="reshuffleDeckBtn" class="btn primary" type="button" ${G.drawnCard||!canReshuffle?'disabled':''}>🔀 Reshuffle</button><button id="drawDeckBtn" class="btn primary" type="button" ${G.drawnCard?'disabled':''}>🎴 Pick card</button>`:'';
   const reshuffle=document.getElementById('reshuffleDeckBtn');
-  if(reshuffle&&canReshuffle)reshuffle.onclick=()=>{G.deck=shuffleArr(G.deck.length?G.deck:buildDeck());addLog('lg-sys','🔀 Deck reshuffled.');renderDeckArea();};
+  if(reshuffle&&canReshuffle)reshuffle.onclick=()=>{G.deck=shuffleArr(G.deck.length?G.deck:buildDeck());addLog('lg-sys','🔀 Deck reshuffled.');renderDeckArea(true);};
   const drawBtn=document.getElementById('drawDeckBtn');
   if(drawBtn&&NET.mode==='guest'){
     drawBtn.onclick=()=>{if(!drawBtn.disabled){drawBtn.disabled=true;netSend({a:'drawCard'});}};
@@ -1773,9 +1800,16 @@ async function endTurn(){
 
 function gameOverFor(forcedWinner){
   let winner=forcedWinner;
-  if(winner===undefined||winner<0){
+  const forced=winner!==undefined&&winner>=0;
+  if(!forced){
     winner=0;
     G.players.forEach((p,i)=>{if(p.total>G.players[winner].total)winner=i;});
+  }else if(G.players[winner].total<G.winTarget){
+    // Forfeit / instant-win cases (opponent exited or disconnected, Luck's double Hot Dice) can
+    // land a "winner" whose total is below the target — credit them to the target so the
+    // standings actually show them on top instead of a higher-scoring player who didn't win.
+    G.players[winner].total=G.winTarget;
+    updatePlayerUI(winner);
   }
   finishGame(winner);
 }
@@ -1948,16 +1982,12 @@ function bindControls(){
   };
   document.getElementById('chatSendBtn').addEventListener('click',sendChat);
   document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
-  document.getElementById('rulesBtnSetup').addEventListener('click',openRules);
-  document.getElementById('rulesBtnGame').addEventListener('click',openRules);
   document.getElementById('rulesClose').addEventListener('click',closeRules);
   document.getElementById('rulesModal').addEventListener('click',e=>{if(e.target.id==='rulesModal')closeRules();});
   document.querySelectorAll('[data-open="deck"]').forEach(b=>b.addEventListener('click',openDeck));
   document.getElementById('deckClose').addEventListener('click',closeDeck);
   document.getElementById('deckReset').addEventListener('click',()=>{DECK_SETTINGS=Object.assign({},DEFAULT_DECK);saveDeckSettings();buildDeckList();});
   document.getElementById('deckModal').addEventListener('click',e=>{if(e.target.id==='deckModal')closeDeck();});
-  document.getElementById('statsBtnSetup').addEventListener('click',openStats);
-  document.getElementById('statsBtnGame').addEventListener('click',openStats);
   document.getElementById('statsClose').addEventListener('click',closeStats);
   document.getElementById('statsModal').addEventListener('click',e=>{if(e.target.id==='statsModal')closeStats();});
   document.getElementById('logToggleBtn').addEventListener('click',()=>{
@@ -1971,6 +2001,17 @@ function bindControls(){
     document.documentElement.dataset.motion=on?'off':'on';
     document.getElementById('motionBtn').textContent='Motion: '+(on?'Off':'On');
   });
+  // persistent ☰ menu — same button/panel on the home screen and in-game
+  const menuBtn=document.getElementById('menuBtn'),menuPanel=document.getElementById('menuPanel');
+  const toggleMenu=open=>{
+    const next=open!==undefined?open:menuPanel.hidden;
+    menuPanel.hidden=!next;
+    menuBtn.setAttribute('aria-expanded',String(next));
+  };
+  menuBtn.addEventListener('click',e=>{e.stopPropagation();toggleMenu();});
+  document.addEventListener('click',e=>{if(!document.getElementById('menuWrap').contains(e.target))toggleMenu(false);});
+  document.getElementById('statsBtnMenu').addEventListener('click',()=>{toggleMenu(false);openStats();});
+  document.getElementById('rulesBtnMenu').addEventListener('click',()=>{toggleMenu(false);openRules();});
   document.getElementById('playAgainBtn').addEventListener('click',()=>{
     document.getElementById('victoryOverlay').hidden=true;
     if(NET.mode==='local'){
@@ -2096,6 +2137,7 @@ function netSync(){
 function applyState(s){
   const firstTime=!G;
   if(!G){
+    _deckAreaKey=null;
     G={players:[],round:0,current:-1,phase:'setup',dice:new Array(6).fill(0),inPlay:[0,1,2,3,4,5],selection:new Set(),highlight:new Set(),rollMods:{},lastRoll:null,log:[],asideLog:[],winner:-1,animSeq:0,_statsRecorded:false,_victoryShown:false,deck:[],drawnCard:null};
   }
   G.players=s.players.map(p=>Object.assign({},p,{usedCards:new Set(p.usedCards)}));
@@ -2134,6 +2176,7 @@ function showLobby(){
   document.getElementById('gameScreen').hidden=true;
   document.getElementById('lobbyScreen').hidden=false;
   document.getElementById('app').classList.remove('wide');
+  document.getElementById('logToggleBtn').hidden=true;
 }
 function renderLobby(){
   document.getElementById('roomCodeDisplay').textContent=NET.roomCode;
@@ -2192,6 +2235,7 @@ function returnToSetup(){
   document.getElementById('gameScreen').hidden=true;
   document.getElementById('setupScreen').hidden=false;
   document.getElementById('app').classList.remove('wide');
+  document.getElementById('logToggleBtn').hidden=true;
 }
 function leaveRoom(){
   fullyLeaveOnline();
@@ -2199,6 +2243,7 @@ function leaveRoom(){
   document.getElementById('gameScreen').hidden=true;
   document.getElementById('setupScreen').hidden=false;
   document.getElementById('app').classList.remove('wide');
+  document.getElementById('logToggleBtn').hidden=true;
   setOnlineStatus('');
 }
 /* Exit button during an active game: local play just abandons the game; online play forfeits — the other player(s) win automatically. */
