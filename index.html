@@ -6,18 +6,19 @@
 <title>Farkle: Caponie Rules</title>
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.motion='off';}catch(e){}</script>
 <style>
-:root,html[data-theme="midnight"]{
-  --bg:#0e131d; --panel:#182133; --panel2:#1f2b42; --line:#2c3a57;
-  --text:#eef2fb; --muted:#93a0bd; --gold:#e8b64c; --gold-soft:rgba(232,182,76,.16);
-  --good:#2fbf71; --bad:#e5484d; --blue:#4d8dff; --die:#f7f2e4; --pip:#20242c;
-  --bg-glow:#1a2740;
-  --shadow:0 12px 32px rgba(0,0,0,.45);
+:root,html[data-theme="light"]{
+  --bg:#f4f2ec; --panel:#ffffff; --panel2:#f3f1e8; --line:#ddd7c6;
+  --text:#20232c; --muted:#666f80; --gold:#b8860b; --gold-soft:rgba(184,134,11,.13);
+  --good:#1f9d55; --bad:#d92d3f; --blue:#2f6fed; --die:#fffdf6; --pip:#20242c;
+  --bg-glow:#ffffff;
+  --shadow:0 10px 26px rgba(20,20,30,.12);
 }
-html[data-theme="sunset"]{--bg:#221019;--panel:#331826;--panel2:#42202f;--line:#5d3040;--text:#ffeef2;--muted:#c99aa8;--gold:#ff9e5e;--gold-soft:rgba(255,158,94,.16);--bg-glow:#4a1f33}
-html[data-theme="ocean"]{--bg:#06181f;--panel:#0d2733;--panel2:#123444;--line:#1f4a5e;--text:#eafcff;--muted:#8fb6c4;--gold:#3fd0c9;--gold-soft:rgba(63,208,201,.16);--bg-glow:#0d3a4a}
-html[data-theme="forest"]{--bg:#0d1710;--panel:#16261a;--panel2:#1e3323;--line:#2f4d38;--text:#effbe9;--muted:#9dbfa4;--gold:#b7e05c;--gold-soft:rgba(183,224,92,.16);--bg-glow:#1c3a24}
-html[data-theme="candy"]{--bg:#1d1030;--panel:#2c1a45;--panel2:#3a2358;--line:#54357a;--text:#fdf0ff;--muted:#bfa3dd;--gold:#ff6ec7;--gold-soft:rgba(255,110,199,.16);--bg-glow:#3d2160}
-html[data-theme="royal"]{--bg:#141021;--panel:#1f1836;--panel2:#2a2148;--line:#413569;--text:#f3efff;--muted:#a99fd0;--gold:#d4af37;--gold-soft:rgba(212,175,55,.16);--bg-glow:#2a1f4d}
+html[data-theme="midnight"]{--bg:#0e131d;--panel:#182133;--panel2:#1f2b42;--line:#2c3a57;--text:#eef2fb;--muted:#93a0bd;--gold:#e8b64c;--gold-soft:rgba(232,182,76,.16);--good:#2fbf71;--bad:#e5484d;--blue:#4d8dff;--die:#f7f2e4;--pip:#20242c;--bg-glow:#1a2740;--shadow:0 12px 32px rgba(0,0,0,.45)}
+html[data-theme="sunset"]{--bg:#221019;--panel:#331826;--panel2:#42202f;--line:#5d3040;--text:#ffeef2;--muted:#c99aa8;--gold:#ff9e5e;--gold-soft:rgba(255,158,94,.16);--good:#2fbf71;--bad:#e5484d;--blue:#4d8dff;--die:#f7f2e4;--pip:#20242c;--bg-glow:#4a1f33;--shadow:0 12px 32px rgba(0,0,0,.45)}
+html[data-theme="ocean"]{--bg:#06181f;--panel:#0d2733;--panel2:#123444;--line:#1f4a5e;--text:#eafcff;--muted:#8fb6c4;--gold:#3fd0c9;--gold-soft:rgba(63,208,201,.16);--good:#2fbf71;--bad:#e5484d;--blue:#4d8dff;--die:#f7f2e4;--pip:#20242c;--bg-glow:#0d3a4a;--shadow:0 12px 32px rgba(0,0,0,.45)}
+html[data-theme="forest"]{--bg:#0d1710;--panel:#16261a;--panel2:#1e3323;--line:#2f4d38;--text:#effbe9;--muted:#9dbfa4;--gold:#b7e05c;--gold-soft:rgba(183,224,92,.16);--good:#2fbf71;--bad:#e5484d;--blue:#4d8dff;--die:#f7f2e4;--pip:#20242c;--bg-glow:#1c3a24;--shadow:0 12px 32px rgba(0,0,0,.45)}
+html[data-theme="candy"]{--bg:#1d1030;--panel:#2c1a45;--panel2:#3a2358;--line:#54357a;--text:#fdf0ff;--muted:#bfa3dd;--gold:#ff6ec7;--gold-soft:rgba(255,110,199,.16);--good:#2fbf71;--bad:#e5484d;--blue:#4d8dff;--die:#f7f2e4;--pip:#20242c;--bg-glow:#3d2160;--shadow:0 12px 32px rgba(0,0,0,.45)}
+html[data-theme="royal"]{--bg:#141021;--panel:#1f1836;--panel2:#2a2148;--line:#413569;--text:#f3efff;--muted:#a99fd0;--gold:#d4af37;--gold-soft:rgba(212,175,55,.16);--good:#2fbf71;--bad:#e5484d;--blue:#4d8dff;--die:#f7f2e4;--pip:#20242c;--bg-glow:#2a1f4d;--shadow:0 12px 32px rgba(0,0,0,.45)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
@@ -89,14 +90,11 @@ button{font-family:inherit}
 
 /* ============ deck + chat row ============ */
 /* Deck sits left, flush with the panel below it; chat fills the rest of the row and
-   narrows on its own (flex) when a drawn card appears next to the deck stack. */
+   narrows on its own (flex) when a drawn card appears next to the deck stack. Always a
+   row — never drops chat onto its own line between the deck and the dice panel. */
 .deck-chat-row{display:flex;align-items:stretch;gap:10px;margin-bottom:8px}
 #inlineDeck{flex:0 0 auto}
-#chatPanel{flex:1;min-width:0}
-@media (max-width:640px){
-  .deck-chat-row{flex-direction:column}
-  #inlineDeck{justify-content:flex-start}
-}
+#chatPanel{flex:1 1 120px;min-width:0}
 
 /* ============ players ============ */
 #players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:8px}
@@ -178,6 +176,7 @@ button{font-family:inherit}
 #asideLogList li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.18);line-height:1.45}
 #asideLogList .al-who{font-weight:800}
 #asideLogList .al-round{color:var(--muted);font-size:12px}
+#asideLogList .al-card{color:var(--gold);font-weight:800;font-size:12.5px}
 .al-die{min-width:24px;height:24px;padding:0 3px;border-radius:6px;background:var(--die);color:var(--pip);font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 #asideLogList .al-who{display:none}
 #asideLogList .al-pts{margin-left:auto;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
@@ -351,18 +350,16 @@ button{font-family:inherit}
 .mode-card .m-sub{color:var(--muted);font-size:12px;margin-top:3px}
 
 /* ============ chat ============ */
-#chatPanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;min-height:clamp(86px,18vw,114px)}
+/* Fixed height (matches the deck card) so the panel never resizes the page when a card appears or chat fills up. */
+#chatPanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;height:clamp(86px,18vw,114px)}
 #chatPanel.cpu-hidden{display:none}
-#chatList{list-style:none;margin:0 0 8px;padding:0;flex:1;max-height:120px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:4px}
+#chatList{list-style:none;margin:0 0 6px;padding:0;flex:1;min-height:0;overflow-y:auto;font-size:12.5px;display:flex;flex-direction:column;gap:3px}
 #chatList li{line-height:1.4;word-break:break-word}
 #chatList .c-who{font-weight:800;color:var(--gold)}
 #chatList .c-sys{color:var(--muted);font-style:italic;font-size:12.5px}
 .chat-input-row{display:flex;gap:6px}
 .chat-input-row input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px;font-family:inherit}
 .chat-input-row input:focus{outline:2px solid var(--gold)}
-.sticker-bar{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
-.sticker-btn{border:none;background:transparent;font-size:26px;line-height:1;padding:5px 7px;border-radius:10px;cursor:pointer;transition:transform .1s,background .15s}
-.sticker-btn:hover{transform:scale(1.3) translateY(-2px);background:var(--panel2)}
 .float-bubble{position:fixed;z-index:90;pointer-events:none;font-size:clamp(48px,12vw,84px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:bubbleFloat 3.8s ease-in forwards}
 @keyframes bubbleFloat{
   0%{transform:translateY(0) scale(.3) rotate(-12deg);opacity:0}
@@ -459,10 +456,9 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
       <div id="chatPanel">
         <ul id="chatList"></ul>
         <div class="chat-input-row">
-          <input id="chatInput" type="text" maxlength="120" placeholder="Say something…" aria-label="Chat message">
+          <input id="chatInput" type="text" maxlength="120" placeholder="Say something… (emoji float on both screens)" aria-label="Chat message">
           <button id="chatSendBtn" class="btn primary" type="button">Send</button>
         </div>
-        <div id="stickerBar" class="sticker-bar"></div>
       </div>
     </div>
 
@@ -705,7 +701,7 @@ const LOSE_TITLES=['🥀 Winner of Hearts','🫶 People’s Champion','💪 Stro
 /* ================================================================
    DECK SETTINGS (copies per card) — persisted in localStorage
    ================================================================ */
-const DEFAULT_DECK={points_250:7,points_500:7,points_750:7,points_1000:7,points_1250:7,hotdice_bronze:7,hotdice_silver:7,hotdice_gold:7,dynamo:7,line_dance:7,busted:7,double_trouble:7,luck:1,snake_eyes:7,underdog:7,steal:7,iron_wall:7,second_wind:7,greedy:7,double_or_nothing:7,freeze:7};
+const DEFAULT_DECK={points_250:3,points_500:3,points_750:3,points_1000:3,points_1250:3,hotdice_bronze:7,hotdice_silver:7,hotdice_gold:7,dynamo:3,line_dance:3,busted:3,double_trouble:3,luck:1,snake_eyes:3,underdog:3,steal:3,iron_wall:3,second_wind:3,greedy:3,double_or_nothing:3,freeze:3};
 let DECK_SETTINGS=loadDeckSettings();
 function loadDeckSettings(){
   try{
@@ -727,6 +723,7 @@ function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1
    ================================================================ */
 const AVATARS=['🦊','🐼','🐸','🦄','🐯','🐙','👻','🤖','🐱','🐶','🦁','🐨'];
 const THEMES=[
+  {id:'light',name:'Light',color:'#f4f2ec'},
   {id:'midnight',name:'Midnight',color:'#0e131d'},
   {id:'sunset',name:'Sunset',color:'#4a1f33'},
   {id:'ocean',name:'Ocean',color:'#0d3a4a'},
@@ -734,9 +731,9 @@ const THEMES=[
   {id:'candy',name:'Candy',color:'#3d2160'},
   {id:'royal',name:'Royal',color:'#2a1f4d'}
 ];
-function loadTheme(){try{return localStorage.getItem('farkle_theme')||'midnight';}catch(e){return'midnight';}}
+function loadTheme(){try{return localStorage.getItem('farkle_theme')||'light';}catch(e){return'light';}}
 function applyTheme(id){
-  if(!THEMES.some(t=>t.id===id))id='midnight';
+  if(!THEMES.some(t=>t.id===id))id='light';
   document.documentElement.dataset.theme=id;
   try{localStorage.setItem('farkle_theme',id);}catch(e){}
   buildThemePicker();
@@ -744,7 +741,7 @@ function applyTheme(id){
 function buildThemePicker(){
   const wrap=document.getElementById('themePicker');
   if(!wrap)return;
-  const cur=document.documentElement.dataset.theme||'midnight';
+  const cur=document.documentElement.dataset.theme||'light';
   wrap.innerHTML=THEMES.map(t=>`<button class="theme-dot" type="button" data-theme="${t.id}" title="${t.name}" aria-pressed="${t.id===cur}" style="background:${t.color}"></button>`).join('');
   wrap.querySelectorAll('.theme-dot').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.theme)));
 }
@@ -809,44 +806,53 @@ function addLog(cls,html){
 }
 
 /* ============ set-aside log ============ */
+/* One entry per turn (created in drawCard): the drawn card, then every die set aside that
+   turn appended in order, then a single running points total — instead of a new line per roll. */
 function addAsideEntry(name,faces,pts){
-  if(!G)G={asideLog:[]};
-  G.asideLog=G.asideLog||[];
-  G.asideLog.push({name:name||'?',faces:faces.slice(),pts,round:G.round});
-  if(G.asideLog.length>120)G.asideLog.shift();
+  if(!G)return;
+  const entry=G.currentAsideEntry;
+  if(entry&&entry.name===name){
+    entry.faces.push(...faces);
+    entry.pts+=pts;
+  }else{
+    // Defensive fallback — shouldn't happen in normal play since drawCard always opens an entry first.
+    G.asideLog=G.asideLog||[];
+    G.asideLog.push({name:name||'?',round:G.round,faces:faces.slice(),pts});
+    if(G.asideLog.length>120)G.asideLog.shift();
+  }
   renderAsideLog();
+}
+/* Adds points to the current turn's entry without adding dice (instant card bonuses, Snake Eyes, Underdog, Hot Dice bonus). */
+function bumpAsideEntry(name,extraPts){
+  if(!G||!extraPts)return;
+  const entry=G.currentAsideEntry;
+  if(entry&&entry.name===name){entry.pts+=extraPts;renderAsideLog();}
 }
 function asideEntryLi(e){
   const li=document.createElement('li');
-  if(e.bust){
-    li.classList.add('al-bust');
-    li.innerHTML=`<span class="al-round">[R${e.round}]</span>`+
-      `<span class="al-die al-fk">💥</span>`+
-      `<span class="al-pts">BUSTED · no rolls!</span>`;
-    return li;
-  }
   if(e.chat){
     li.classList.add('chat-item');
     li.innerHTML=`<span class="al-who">${esc(e.name)}</span>💬 ${esc(e.text)}`;
     return li;
   }
-  if(e.farkle){
-    let pts='+'+e.pts;
-    if(e.reroll!=null)pts=`+${e.pts} → 🔥×${e.reroll}`;
-    if(e.hot)pts='🔥 '+pts.replace('+','');
-    li.innerHTML=`<span class="al-who">${esc(e.name)}</span><span class="al-round">[R${e.round}]</span>`+
-      (e.faces||[]).map(f=>`<span class="al-die">${f}</span>`).join('')+
-      `<span class="al-pts">${pts}</span>`;
-    if(e.hot)li.classList.add('al-hot');
-  }else{
-    let pts='+'+e.pts;
-    if(e.reroll!=null)pts=`+${e.pts} → 🔥×${e.reroll}`;
-    if(e.hot)pts='🔥 '+pts.replace('+','');
-    li.innerHTML=`<span class="al-round">[R${e.round}]</span>`+
-      (e.faces||[]).map(f=>`<span class="al-die">${f}</span>`).join('')+
-      `<span class="al-pts">${pts}${e.reroll!=null?` · 🔥×${e.reroll}`:''}</span>`;
-    if(e.hot)li.classList.add('al-hot');
+  const card=e.cardId&&CARDS[e.cardId];
+  const cardHtml=card?`<span class="al-card">${card.icon} ${esc(card.name)}</span>`:'';
+  if(e.busted){
+    li.classList.add('al-bust');
+    li.innerHTML=`<span class="al-round">[R${e.round}]</span>${cardHtml}<span class="al-pts">💥 BUSTED — no rolls!</span>`;
+    return li;
   }
+  const diceHtml=(e.faces||[]).map(f=>`<span class="al-die">${f}</span>`).join('');
+  let ptsHtml;
+  if(e.farkled){
+    li.classList.add('al-bust');
+    const lost=e.farkleLost?` (−${fmt(e.farkleLost)})`:'';
+    const savedTxt=e.saved?` · ⚡ saved ${fmt(e.saved)}`:'';
+    ptsHtml=`<span class="al-pts">💥 Farkled${lost}${savedTxt}</span>`;
+  }else{
+    ptsHtml=`<span class="al-pts">${e.pts?'+'+fmt(e.pts):'—'}</span>`;
+  }
+  li.innerHTML=`<span class="al-round">[R${e.round}]</span>${cardHtml}${diceHtml}${ptsHtml}`;
   return li;
 }
 function renderAsideLog(){
@@ -1188,18 +1194,23 @@ async function drawCard(pi){
     id=await chooseDrawCard(pi);
   }
   p.effects.push({cardId:id,source:'draw'});
+  // One aside-log entry per turn: card drawn + every die set aside this turn, on one line.
+  G.currentAsideEntry={name:p.name,round:G.round,cardId:id,faces:[],pts:0};
+  G.asideLog.push(G.currentAsideEntry);
+  if(G.asideLog.length>120)G.asideLog.shift();
+  renderAsideLog();
   await showCardReveal(pi,id,p.name);
   addLog('lg-card',`<b>${esc(p.name)}</b> drew ${CARDS[id].icon} <b>${CARDS[id].name}</b>.`);
   const instantPoints={points_250:250,points_500:500,points_750:750,points_1000:1000,points_1250:1250}[id];
-  if(instantPoints){p.turnPoints+=instantPoints;logTrigger(pi,id);tweenTurnPoints();toast(`${CARDS[id].icon} ${CARDS[id].name}: +${fmt(instantPoints)}!`);}
+  if(instantPoints){p.turnPoints+=instantPoints;logTrigger(pi,id);tweenTurnPoints();toast(`${CARDS[id].icon} ${CARDS[id].name}: +${fmt(instantPoints)}!`);bumpAsideEntry(p.name,instantPoints);}
   updatePlayerUI(pi);
   if(id==='freeze')await chooseFreezeTarget(pi);
   if(NET.mode==='host')NET.conns.forEach(c=>{try{c.send({type:'cardDraw',pi,cardId:id,name:p.name});}catch(e){}});
   scheduleSync();
   if(id==='busted'){
     // BUSTED! No rolls allowed this turn — turn points lost immediately.
-    G.asideLog.push({name:p.name,bust:true,pts:0,round:G.round});
-    if(G.asideLog.length>120)G.asideLog.shift();renderAsideLog();
+    G.currentAsideEntry.busted=true;
+    renderAsideLog();
     await bustAnimation();
     addLog('lg-bad',`💥 <b>${esc(p.name)}</b> drew BUSTED — no rolls this turn, all points lost!`);
     p.turnPoints=0;
@@ -1268,7 +1279,7 @@ function showCardReveal(pi,id,nameOverride){
   return new Promise(res=>{
     G.drawnCard=id;
     renderDeckArea();
-    setTimeout(res,motionOn()?350:40);
+    setTimeout(res,motionOn()?1400:80); // give players time to actually read the drawn card
   });
 }
 
@@ -1297,7 +1308,10 @@ async function startTurn(pi){
   const p=G.players[pi];
   p.turnPoints=0;p.firstRollDone=false;p.hotStreak=0;
   G.lineDanceBanked=[]; // Line Dance: faces already set aside this turn (re-rolls may only use NEW faces)
-  p.effects=[];p.frozen=false;p.insuranceUsed=false;p.donWagered=false;p.donActive=false;
+  // NOTE: p.frozen is deliberately NOT reset here — Freeze is set on a target by another
+  // player's turn and must survive until the target's own first roll consumes it (see onRoll).
+  p.effects=[];p.insuranceUsed=false;p.donWagered=false;p.donActive=false;
+  G.currentAsideEntry=null; // drawCard() opens this turn's single log entry once the card is known
   G.inPlay=[0,1,2,3,4,5];
   G.selection.clear();G.highlight.clear();G.lastRoll=null;
   resetTray();
@@ -1323,6 +1337,7 @@ async function startTurn(pi){
       p.turnPoints+=300;
       logTrigger(pi,'underdog');
       toast('🐕 Underdog: +300!');
+      bumpAsideEntry(p.name,300);
     }
   }
   G.phase='turnstart';render();
@@ -1398,20 +1413,25 @@ async function onRoll(){
   G.lastRoll=roll;
 
   // Snake Eyes (first roll of turn)
-  if(!p.firstRollDone){
+  const wasFirstRoll=!p.firstRollDone;
+  if(wasFirstRoll){
     p.firstRollDone=true;
     if(hasEffect(p,'snake_eyes')&&inPlayVals.filter(v=>v===1).length>=2){
       p.turnPoints+=200;
       logTrigger(G.current,'snake_eyes');
       toast('🐍 Snake Eyes: +200!');
       tweenTurnPoints();
+      bumpAsideEntry(p.name,200);
     }
   }
 
+  // Freeze forces a bank after the frozen player's very first roll of the turn — consumed here, win or lose.
+  const wasFrozen=p.frozen&&wasFirstRoll;
+  if(wasFrozen)p.frozen=false;
 
   // Frozen: must bank after this roll — auto set-aside everything that scores, then forced bank.
   // (A full clear skips Hot Dice for frozen players: freeze means no re-roll, period.)
-  if(p.frozen&&roll.points>0){
+  if(wasFrozen&&roll.points>0){
     G.phase='choose';render();
     autoSelectBest();
     onSetAside();
@@ -1592,6 +1612,7 @@ async function hotDiceSequence(){
     fired.forEach(id=>logTrigger(G.current,id));
     toast(`🔥 Hot Dice bonus: +${fmt(bonus)}!`);
     tweenTurnPoints();
+    bumpAsideEntry(p.name,bonus);
   }
   const hasDynamo=canSave(p)&&hasEffect(p,'dynamo');
   const hasLuck=hasEffect(p,'luck');
@@ -1632,6 +1653,7 @@ async function hotDiceSequence(){
 /* ---------- farkle ---------- */
 async function farkleSequence(){
   const p=G.players[G.current];
+  const lostPts=p.turnPoints;
   G.phase='farkle';render();
   document.getElementById('fkSub').textContent=p.turnPoints>0?`${fmt(p.turnPoints)} turn points lost`:'Turn points lost';
   await bustAnimation();
@@ -1650,11 +1672,13 @@ async function farkleSequence(){
     saved=p.turnPoints;
     logTrigger(G.current,'dynamo');
   }
+  let creditedSave=0;
   if(saved>0){
     let amt=saved;
     if(!p.onBoard&&amt<500){amt=0;addLog('lg-bad',`⚡ Dynamo paid ${fmt(saved)}, but below the 500 minimum entry — nothing banked.`);}
     else{
       p.onBoard=true;p.total+=amt;
+      creditedSave=amt;
       tweenNumber(document.getElementById('total'+G.current),p.total);
       addLog('lg-good',`⚡ <b>${esc(p.name)}</b>\u2019s Dynamo saved <b>${fmt(amt)}</b> points on the Farkle.`);
     }
@@ -1662,8 +1686,12 @@ async function farkleSequence(){
     addLog('lg-bad',`💥 <b>${esc(p.name)}</b> FARKLED — ${fmt(p.turnPoints)} turn points lost.`);
     if(hasEffect(p,'busted'))addLog('lg-card',`💥 Busted: no saves allowed this round.`);
   }
-  G.asideLog.push({name:p.name,farkle:true,saved,round:G.round});
-  if(G.asideLog.length>120)G.asideLog.shift();renderAsideLog();
+  if(G.currentAsideEntry&&G.currentAsideEntry.name===p.name){
+    G.currentAsideEntry.farkled=true;
+    G.currentAsideEntry.farkleLost=lostPts;
+    G.currentAsideEntry.saved=creditedSave;
+  }
+  renderAsideLog();
   p.turnPoints=0;
   G.inPlay.forEach(t=>dieEls[t].classList.remove('greyed'));
   await wait(motionOn()?500:100);
@@ -1686,6 +1714,11 @@ function doBank(forced){
   tweenTurnPoints();
   updatePlayerUI(G.current);
   if(amt>0)addLog('lg-good',`🏦 <b>${esc(p.name)}</b> banks <b>${fmt(amt)}</b> → total ${fmt(p.total)}.`);
+  // Reconcile the turn's aside-log line with what was actually banked (covers Greedy's ×1.5 and the 500 minimum-entry rule).
+  if(G.currentAsideEntry&&G.currentAsideEntry.name===p.name){
+    G.currentAsideEntry.pts=amt;
+    renderAsideLog();
+  }
 
   // Steal prompt (skipped for auto-played disconnected players)
   if(!forced&&!p.disconnected&&amt>=300&&hasEffect(p,'steal')&&!p.usedCards.has('steal')){
@@ -1901,7 +1934,7 @@ function closeStats(){document.getElementById('statsModal').hidden=true;}
 function bindControls(){
   document.getElementById('rollBtn').addEventListener('click',actRoll);
   document.getElementById('bankBtn').addEventListener('click',actBank);
-  // chat
+  // chat — no sticker picker; type an emoji on your own keyboard and it floats on both screens.
   const sendChat=()=>{
     const inp=document.getElementById('chatInput');
     const text=inp.value.trim();
@@ -1909,23 +1942,12 @@ function bindControls(){
     inp.value='';
     const sender=G&&G.players[NET.mode==='guest'?NET.myIndex:0];
     addChatMsg(sender?sender.name:null,text);
-    spawnFloatBubble(text.length<=4?text:'💬');
+    if(isEmojiOnly(text))spawnFloatBubble(text);
     if(NET.mode==='guest')netSend({a:'chat',text});
     else if(NET.mode==='host')broadcastChat(sender?sender.name:'Host',text);
   };
   document.getElementById('chatSendBtn').addEventListener('click',sendChat);
   document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
-  const STICKERS=['😀','😂','🔥','🎲','💀','👏','😱','🤯','❤️','🏆','🍀','⚡'];
-  const bar=document.getElementById('stickerBar');
-  bar.innerHTML=STICKERS.map(s=>`<button class="sticker-btn" type="button" aria-label="Send ${s}">${s}</button>`).join('');
-  bar.querySelectorAll('.sticker-btn').forEach(b=>b.addEventListener('click',()=>{
-    const s=b.textContent;
-    const sender=G&&G.players[NET.mode==='guest'?NET.myIndex:0];
-    addChatMsg(sender?sender.name:null,s);
-    spawnFloatBubble(s);
-    if(NET.mode==='guest')netSend({a:'chat',text:s});
-    else if(NET.mode==='host')broadcastChat(sender?sender.name:'Host',s);
-  }));
   document.getElementById('rulesBtnSetup').addEventListener('click',openRules);
   document.getElementById('rulesBtnGame').addEventListener('click',openRules);
   document.getElementById('rulesClose').addEventListener('click',closeRules);
@@ -1987,6 +2009,9 @@ function addChatMsg(who,text){
     renderAsideLog();
   }
 }
+/* Only float messages that are purely emoji (typed on the player's own keyboard) — plain text never floats. */
+const EMOJI_ONLY_RE=/^[\p{Extended_Pictographic}\p{Emoji_Component}‍️\s]+$/u;
+function isEmojiOnly(s){return !!s&&EMOJI_ONLY_RE.test(s.trim())&&s.trim().length>0;}
 function spawnFloatBubble(emoji){
   const b=document.createElement('div');
   b.className='float-bubble';
@@ -2299,8 +2324,10 @@ function netHandleAct(conn,msg){
   if(pi===undefined)return;
   if(msg.a==='chat'){
     // chat is allowed anytime, from any connected player
-    addChatMsg(G.players[pi]?G.players[pi].name:'?',String(msg.text||'').slice(0,120));
-    NET.conns.forEach(c=>{try{c.send({type:'chat',from:G.players[pi]?G.players[pi].name:'?',text:String(msg.text||'').slice(0,120)});}catch(e){}});
+    const text=String(msg.text||'').slice(0,120);
+    addChatMsg(G.players[pi]?G.players[pi].name:'?',text);
+    if(isEmojiOnly(text))spawnFloatBubble(text);
+    NET.conns.forEach(c=>{try{c.send({type:'chat',from:G.players[pi]?G.players[pi].name:'?',text});}catch(e){}});
     return;
   }
   if(msg.a==='exit'){handlePlayerExit(pi);return;}
@@ -2364,7 +2391,7 @@ function guestOnData(msg){
     case 'prompt':
       showRemotePrompt(msg.title,msg.html,msg.labels);break;
     case 'chat':
-      addChatMsg(msg.from,msg.text);spawnFloatBubble(msg.text.length<=4?msg.text:'💬');break;
+      addChatMsg(msg.from,msg.text);if(isEmojiOnly(msg.text))spawnFloatBubble(msg.text);break;
     case 'cardDraw':
       if(G&&G.players[msg.pi])showCardReveal(msg.pi,msg.cardId,msg.name);break;
     case 'rejoinFail':
