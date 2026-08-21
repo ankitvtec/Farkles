@@ -28,7 +28,7 @@ body{
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
 #app{width:min(96vw,720px);padding:clamp(10px,2.5vh,24px) 0 60px;transition:width .15s}
-#app.wide{width:min(97vw,1180px)}
+#app.wide{width:min(97vw,860px)}
 h1,h2,h3{margin:0;font-weight:800}
 button{font-family:inherit}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .08s,box-shadow .15s,background .15s,opacity .15s}
@@ -87,15 +87,15 @@ button{font-family:inherit}
 .code-badge{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--panel2);border:1px dashed var(--gold);color:var(--muted);font-size:12px;letter-spacing:.5px}
 .code-badge b{color:var(--gold);letter-spacing:2px}
 
-/* ============ game layout (2-col on wider screens) ============ */
-.game-body{display:flex;flex-direction:column}
-.game-main{min-width:0}
-.side-panel{margin-top:10px;display:flex;flex-direction:column;gap:10px}
-.side-panel #chatPanel,.side-panel #logPanel{margin-top:0}
-@media (min-width:900px){
-  .game-body{flex-direction:row;align-items:flex-start;gap:16px}
-  .game-main{flex:1;min-width:0}
-  .side-panel{flex:0 0 320px;width:320px;margin-top:0;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;overflow-x:hidden;padding-right:2px}
+/* ============ deck + chat row ============ */
+/* Deck sits left, flush with the panel below it; chat fills the rest of the row and
+   narrows on its own (flex) when a drawn card appears next to the deck stack. */
+.deck-chat-row{display:flex;align-items:stretch;gap:10px;margin-bottom:8px}
+#inlineDeck{flex:0 0 auto}
+#chatPanel{flex:1;min-width:0}
+@media (max-width:640px){
+  .deck-chat-row{flex-direction:column}
+  #inlineDeck{justify-content:flex-start}
 }
 
 /* ============ players ============ */
@@ -215,8 +215,8 @@ button{font-family:inherit}
 .draft-cards{display:flex;gap:clamp(8px,2.5vw,18px);justify-content:center;perspective:1200px;margin-bottom:16px}
 .deck-stack{width:150px;height:190px;margin:8px auto 14px;border:2px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,#263b62,#142038);box-shadow:8px 8px 0 rgba(232,182,76,.18),0 12px 22px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:42px;gap:8px}
 .deck-stack b{font-size:15px;color:var(--gold)}
-.inline-deck{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 8px;padding:6px;border-bottom:1px solid var(--line)}
-.inline-deck:empty{display:none;margin:0;padding:0;border:0}
+.inline-deck{display:flex;align-items:center;justify-content:flex-start;gap:10px}
+.inline-deck:empty{display:none}
 .inline-deck .deck-stack{width:clamp(64px,13vw,84px);height:clamp(86px,18vw,114px);margin:0;border-radius:12px;font-size:26px;box-shadow:5px 5px 0 rgba(232,182,76,.18),0 8px 16px rgba(0,0,0,.3)}
 .inline-deck .deck-stack b{font-size:12px}
 .inline-deck .deck-actions{display:flex;align-items:center;gap:8px}
@@ -351,9 +351,9 @@ button{font-family:inherit}
 .mode-card .m-sub{color:var(--muted);font-size:12px;margin-top:3px}
 
 /* ============ chat ============ */
-#chatPanel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#chatPanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;min-height:clamp(86px,18vw,114px)}
 #chatPanel.cpu-hidden{display:none}
-#chatList{list-style:none;margin:0 0 8px;padding:0;max-height:150px;overflow-y:auto;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+#chatList{list-style:none;margin:0 0 8px;padding:0;flex:1;max-height:120px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:4px}
 #chatList li{line-height:1.4;word-break:break-word}
 #chatList .c-who{font-weight:800;color:var(--gold)}
 #chatList .c-sys{color:var(--muted);font-style:italic;font-size:12.5px}
@@ -452,51 +452,46 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
       </div>
     </header>
 
-    <div id="gameBody" class="game-body">
-      <div id="gameMain" class="game-main">
-        <div id="players"></div>
+    <div id="players"></div>
 
-        <div id="inlineDeck" class="inline-deck" aria-label="Reward card deck"></div>
-
-        <div id="turnPanel">
-          <div class="turn-head">
-            <div class="turn-who">Turn: <b id="turnWho">—</b></div>
-            <div class="turn-total"><span>Turn points</span><b id="turnTotal" data-val="0">0</b></div>
-          </div>
-          <div id="diceTray" class="dice-row" aria-label="Dice in play"></div>
-          <div id="bankZone" class="dice-row" aria-label="Dice set aside this turn"></div>
-          <div class="bank-label">Set aside this turn</div>
-          <div id="breakdownChips"></div>
-          <div id="messageLine" role="status"></div>
-          <div id="controls">
-            <span id="deckActions" class="deck-actions"></span>
-            <button id="rollBtn" class="btn primary" type="button">🎲 Roll</button>
-            <button id="bankBtn" class="btn primary" type="button">Bank</button>
-          </div>
-          <div id="promptPanel" hidden></div>
+    <div id="deckChatRow" class="deck-chat-row">
+      <div id="inlineDeck" class="inline-deck" aria-label="Reward card deck"></div>
+      <div id="chatPanel">
+        <ul id="chatList"></ul>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" maxlength="120" placeholder="Say something…" aria-label="Chat message">
+          <button id="chatSendBtn" class="btn primary" type="button">Send</button>
         </div>
-
-        <div id="asideLogPanel">
-          <h3>Log <span id="asideCount"></span></h3>
-          <ul id="asideLogList"></ul>
-        </div>
+        <div id="stickerBar" class="sticker-bar"></div>
       </div>
+    </div>
 
-      <aside id="sidePanel" class="side-panel">
-        <div id="chatPanel">
-          <ul id="chatList"></ul>
-          <div class="chat-input-row">
-            <input id="chatInput" type="text" maxlength="120" placeholder="Say something…" aria-label="Chat message">
-            <button id="chatSendBtn" class="btn primary" type="button">Send</button>
-          </div>
-          <div id="stickerBar" class="sticker-bar"></div>
-        </div>
+    <div id="turnPanel">
+      <div class="turn-head">
+        <div class="turn-who">Turn: <b id="turnWho">—</b></div>
+        <div class="turn-total"><span>Turn points</span><b id="turnTotal" data-val="0">0</b></div>
+      </div>
+      <div id="diceTray" class="dice-row" aria-label="Dice in play"></div>
+      <div id="bankZone" class="dice-row" aria-label="Dice set aside this turn"></div>
+      <div class="bank-label">Set aside this turn</div>
+      <div id="breakdownChips"></div>
+      <div id="messageLine" role="status"></div>
+      <div id="controls">
+        <span id="deckActions" class="deck-actions"></span>
+        <button id="rollBtn" class="btn primary" type="button">🎲 Roll</button>
+        <button id="bankBtn" class="btn primary" type="button">Bank</button>
+      </div>
+      <div id="promptPanel" hidden></div>
+    </div>
 
-        <div id="logPanel" hidden>
-          <h3>Score history <span id="logCount"></span></h3>
-          <ol id="logList"></ol>
-        </div>
-      </aside>
+    <div id="asideLogPanel">
+      <h3>Log <span id="asideCount"></span></h3>
+      <ul id="asideLogList"></ul>
+    </div>
+
+    <div id="logPanel" hidden>
+      <h3>Score history <span id="logCount"></span></h3>
+      <ol id="logList"></ol>
     </div>
   </section>
 </div>
